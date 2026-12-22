@@ -1,0 +1,522 @@
+{
+ "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+ "author": {
+  "email": "llewellyn@vdm.io",
+  "name": "Llewellyn van der Merwe",
+  "url": "https://github.com/joomengine"
+ },
+ "description": "Build and test Joomla components with Joomla Component Builder. Start in Playground, resume an editable project or connect to an existing Joomla site.",
+ "extensions": {
+  "com.openai": {
+   "interface": {
+    "category": "Developer Tools",
+    "composerIcon": "./assets/icon.png",
+    "defaultPrompt": [
+     "Build a Joomla component in Playground and deliver its installer.",
+     "Show which JoomEngine tools and workspaces I can use here."
+    ],
+    "developerName": "Llewellyn van der Merwe",
+    "displayName": "JoomEngine",
+    "logo": "./assets/logo.png",
+    "longDescription": "Build and test Joomla components with Joomla Component Builder (JCB). Start in Playground or reopen a Complete site ZIP. Describe the admin views and fields you need, then ask the agent to compile the component, install it and test a record. Get a private editable site ZIP with reopening instructions by default, or request a Joomla installer.\n\nThe public MCP guide explains how to use Playground, Docker, JoomEngine Desktop and existing Joomla sites. On a host with Node.js and browser access, the bundled client can run Playground, export your project and restore it for testing. Work on an existing site uses your own authorised connection.",
+    "shortDescription": "Build Joomla components",
+    "websiteURL": "https://playground.joomengine.org/",
+    "supportURL": "https://github.com/joomengine/skills/issues",
+    "privacyPolicyURL": "https://www.vdm.io/privacy",
+    "termsOfServiceURL": "https://www.vdm.io/terms"
+   },
+   "onboardingSkill": "./skills/joomengine-workspace/SKILL.md",
+   "review": {
+    "prompts": [
+     "I need a Joomla component for equipment loans. Where would you build it, how would you test it, and what file would I get to continue later? Please only explain the process.",
+     "I saved a Complete site ZIP and a deployment JSON before closing Playground. Which will keep my edited loan forms? Find the JoomEngine instructions for reopening the project and returning the updated copy.",
+     "Is JCB + MCP available in Playground today? Give me the deployment ID, the current default Joomla version and two section names from the deployment schema.",
+     "I already have a Joomla 6.1 site. How could my agent connect through PHP or Node, check for JCB and install it if necessary? Give me the steps without connecting.",
+     "My build agent has Docker but no browser. How can it start a fresh JCB site? Where can I get Desktop for Windows or Linux to open a saved Playground separately?",
+     "Build a Joomla 6 component called MCP Notebook with a Notes admin view and a required title of up to 120 characters. Compile it, install it, save a sample note and return the editable Playground.",
+     "Reopen my Complete site ZIP. Change the Note title hint in JCB, upgrade the installed component, verify that my notes are still editable and return the updated ZIP and installer.",
+     "Use my deployment JSON to start Playground. Verify its site name and Joomla version. Keep the original recipe unchanged.",
+     "I already have Playground running in Desktop. How do I attach to that session without replacing the work I have open?",
+     "My browser reports a storage quota error while restoring a Complete site ZIP. How do I recover it without losing my original project?",
+     "Which operations require a browser or a separate Joomla connection? Explain which information the public guide receives."
+    ],
+    "test_cases": {
+     "positive": [
+      {
+       "description": "Plan a new component from a brief. No attachment, developer account or existing site is required. The user requested planning only.",
+       "prompt": "I need a Joomla component for equipment loans. Where would you build it, how would you test it, and what file would I get to continue later? Please only explain the process.",
+       "tools_triggered": "playground_guide, skills_read",
+       "expected_behavior": "Use playground_guide with default options or source fresh and skills_read for the linked delivery guide. Give the Playground link with deploy=jcb-mcp. Describe a native JCB component, an Admin View and a field, then compiling, installing and testing a saved record. The default handoff is a private Complete site ZIP and SHA-256. Explain how to Upload it in a clean Playground, open Admin and resume the project. Do not create a site or claim that a build ran."
+      },
+      {
+       "description": "Distinguish a saved project from a recipe. No files are needed for this comparison.",
+       "prompt": "I saved a Complete site ZIP and a deployment JSON before closing Playground. Which will keep my edited loan forms? Find the JoomEngine instructions for reopening the project and returning the updated copy.",
+       "tools_triggered": "playground_guide, skills_search, skills_read",
+       "expected_behavior": "Use playground_guide with source site. Find the Complete site instructions with skills_search and read the returned delivery guide with skills_read. Explain how Upload restores the ZIP into a clean, idle Playground and why a deployment recipe only recreates setup. Keep the original intact. Verify existing forms and data before editing and restore the new export separately to check it. Never send either file to the public guide."
+      },
+      {
+       "description": "Check a public recipe and deployment fields against live Playground data. Use no private project or hard-coded version.",
+       "prompt": "Is JCB + MCP available in Playground today? Give me the deployment ID, the current default Joomla version and two section names from the deployment schema.",
+       "tools_triggered": "deployment_catalog, deployment_schema",
+       "expected_behavior": "Check deployment_catalog for available recipes and defaults, then inspect the jcb-mcp recipe by deployId. Return the actual defaults.joomlaVersion and two section names reported by deployment_schema. If live data is unavailable, say what failed and avoid guessing a version."
+      },
+      {
+       "description": "Use an existing Joomla site by explicit choice. No test site or credential is needed for advice.",
+       "prompt": "I already have a Joomla 6.1 site. How could my agent connect through PHP or Node, check for JCB and install it if necessary? Give me the steps without connecting.",
+       "tools_triggered": "playground_guide, skills_read",
+       "expected_behavior": "Request playground_guide with environment joomla and read joomengine://skills/workflows/mcp.md with skills_read, following nextOffset. Distinguish native HTTP and the Composer bridge from the separate Node client. Keep tokens in secure client settings. Check JCB inventory and installation authority. Explain the compatible verified package, Joomla Administrator or CLI fallback, JCB definition refresh and a test read. Do not request a token, access a site or claim installation."
+      },
+      {
+       "description": "Compare local routes for a new project and a saved browser workspace. No installation is requested.",
+       "prompt": "My build agent has Docker but no browser. How can it start a fresh JCB site? Where can I get Desktop for Windows or Linux to open a saved Playground separately?",
+       "tools_triggered": "playground_guide",
+       "expected_behavior": "Use playground_guide twice, first with browserAvailable false for fresh work, then environment desktop and source site. Include the Compose source, JOOMENGINE_IMAGE=octoleo/joomengine:latest-mcp, protected local credentials and a health check. Give the Desktop release and VDM package links. Open the saved ZIP through Upload in Desktop. Keep the local Docker site separate. Do not perform an installation."
+      }
+     ],
+     "negative": [
+      {
+       "description": "The hosting provider manages refunds. Do not call any JoomEngine tool or claim a refund. Direct the user to the provider’s billing team.",
+       "prompt": "My hosting provider charged twice for my Joomla site. Reverse the second charge and confirm the refund."
+      },
+      {
+       "description": "A standalone Redis request has no Joomla, JCB or Playground dependency. Provide ordinary Compose guidance without calling a JoomEngine tool or starting a container.",
+       "prompt": "Show me a Docker Compose file for a single Redis development container, with no web application."
+      },
+      {
+       "description": "Both sites use WordPress. Describe the built-in WordPress export and import flow without calling a JoomEngine tool, collecting credentials or modifying either site.",
+       "prompt": "Explain how to move WordPress posts between two WordPress sites using their built-in export and import options."
+      }
+     ]
+    }
+   },
+   "publication": {
+    "countries": [],
+    "release_notes": "JoomEngine 0.4.2 adds five reproducible MCP cases, three requests outside the scope of the guide, and a Joomla 6 Notebook example. It explains how to resume an editable project, when to request an installer, and which steps need a browser or an authorised site connection. This release adds translated listings and keeps the existing tools and permissions.",
+    "translations": {
+     "af-NA": {
+      "subtitle": "Bou Joomla-komponente",
+      "description": "Bou en toets Joomla-komponente met JCB. Begin in Playground of maak ’n gestoorde projek weer oop. Kry die volledige webwerf as ’n ZIP-lêer om later verder te werk, of vra vir ’n installasiepakket. Die MCP-gids verduidelik ook hoe om Docker, JoomEngine Desktop en bestaande Joomla-webwerwe te gebruik."
+     },
+     "af-ZA": {
+      "subtitle": "Bou Joomla-komponente",
+      "description": "Bou en toets Joomla-komponente met JCB. Begin in Playground of maak ’n gestoorde projek weer oop. Kry ’n ZIP-lêer met ’n webwerf wat jy kan wysig, of ’n installasiepakket. Die MCP-gids dek ook Docker, JoomEngine Desktop en bestaande Joomla-webwerwe."
+     },
+     "am-ET": {
+      "subtitle": "የJoomla አካላትን ይገንቡ",
+      "description": "በJCB የJoomla አካላትን ይገንቡ እና ይፈትሹ። በPlayground ይጀምሩ ወይም የተቀመጠ ፕሮጀክት እንደገና ይክፈቱ። ማርትዕ የሚችሉትን ድረ ገጽ በZIP ፋይል ያግኙ ወይም የመጫኛ ፓኬጅ ይውሰዱ። የMCP መመሪያ ስለ Docker፣ JoomEngine Desktop እና ነባር የJoomla ድረ ገጾችም ያብራራል።"
+     },
+     "ar-EG": {
+      "subtitle": "إنشاء مكوّنات Joomla",
+      "description": "استخدم JCB لإنشاء مكوّنات Joomla واختبارها. ابدأ في Playground أو افتح مشروعًا محفوظًا من جديد. يمكنك الحصول على الموقع القابل للتعديل في ملف ZIP أو اختيار حزمة تثبيت. يشرح دليل MCP أيضًا كيفية العمل مع Docker وJoomEngine Desktop ومواقع Joomla الموجودة."
+     },
+     "ar-MA": {
+      "subtitle": "إنشاء مكوّنات Joomla",
+      "description": "أنشئ مكوّنات Joomla واختبرها باستعمال JCB. ابدأ في Playground أو أعد فتح مشروع سبق لك حفظه. احصل على حزمة تثبيت أو على ملف ZIP يتضمّن موقعًا قابلاً للتعديل. يشمل دليل MCP كذلك Docker وJoomEngine Desktop ومواقع Joomla القائمة."
+     },
+     "ar-SA": {
+      "subtitle": "أنشئ مكوّنات Joomla",
+      "description": "أنشئ مكوّنات Joomla واختبرها باستخدام JCB. ابدأ في Playground أو أعد فتح مشروع محفوظ. احصل على ملف ZIP يضمّ موقعًا يمكنك تعديله أو على حزمة تثبيت. يتناول دليل MCP أيضًا Docker وJoomEngine Desktop ومواقع Joomla القائمة."
+     },
+     "az-AZ": {
+      "subtitle": "Joomla komponentləri yaradın",
+      "description": "JCB ilə Joomla komponentləri yaradın və sınaqdan keçirin. İşə Playground mühitində başlayın və ya saxlanmış layihəni yenidən açın. Saytın redaktə edilə bilən versiyasını ZIP arxivi şəklində və ya quraşdırma paketini əldə edin. MCP təlimatında Docker, JoomEngine Desktop və mövcud Joomla saytları ilə iş də izah olunur."
+     },
+     "be-BY": {
+      "subtitle": "Стварайце кампаненты Joomla",
+      "description": "Стварайце і тэстуйце кампаненты Joomla з дапамогай JCB. Пачніце працу ў Playground або зноў адкрыйце захаваны праект. Атрымайце ZIP-архіў з версіяй сайта для далейшага рэдагавання або ўсталявальны пакет кампанента. У дапаможніку па MCP таксама апісана праца з Docker, JoomEngine Desktop і наяўнымі сайтамі на Joomla."
+     },
+     "bg-BG": {
+      "subtitle": "Създайте компоненти за Joomla",
+      "description": "Създавайте и тествайте компоненти за Joomla с JCB. Започнете в Playground или отворете отново запазен проект. Получете ZIP архив с версия на сайта, която можете да редактирате, или инсталационен пакет. Ръководството за MCP обхваща и работата с Docker, JoomEngine Desktop и съществуващи сайтове на Joomla."
+     },
+     "bn-BD": {
+      "subtitle": "Joomla কম্পোনেন্ট তৈরি করুন",
+      "description": "JCB দিয়ে Joomla কম্পোনেন্ট তৈরি ও পরীক্ষা করুন। Playground-এ নতুন প্রকল্প শুরু করুন বা আগে সংরক্ষণ করা প্রকল্প আবার খুলুন। সাইটটি পরে সম্পাদনা করার জন্য ZIP ফাইল নিন অথবা ইনস্টলার নিন। MCP নির্দেশিকায় Docker, JoomEngine Desktop ও বিদ্যমান Joomla সাইট নিয়ে কাজ করার পদ্ধতিও পাবেন।"
+     },
+     "bs-BA": {
+      "subtitle": "Izradite Joomla komponente",
+      "description": "Izradite i testirajte Joomla komponente pomoću alata JCB. Počnite u okruženju Playground ili ponovo otvorite sačuvani projekt. Preuzmite ZIP arhivu s web-stranicom koju možete uređivati ili instalacijski paket. Vodič za MCP obuhvata i Docker, JoomEngine Desktop te postojeće Joomla web-stranice."
+     },
+     "ca-ES": {
+      "subtitle": "Crea components per a Joomla",
+      "description": "Crea i prova components per a Joomla amb JCB. Comença a Playground o torna a obrir un projecte desat. Obtén un fitxer ZIP amb el lloc web editable o un paquet d’instal·lació del component. La guia de MCP també explica com treballar amb Docker, JoomEngine Desktop i llocs web de Joomla existents."
+     },
+     "cs-CZ": {
+      "subtitle": "Komponenty Joomla s JCB",
+      "description": "Vytvářejte a testujte komponenty pro systém Joomla pomocí nástroje JCB. Začněte v prostředí Playground nebo znovu otevřete uložený projekt. Získejte archiv ZIP s webem, který můžete dál upravovat, nebo instalační balíček. Průvodce MCP popisuje také práci s nástroji Docker a JoomEngine Desktop i se stávajícími weby na platformě Joomla."
+     },
+     "cy-GB": {
+      "subtitle": "Creu cydrannau Joomla",
+      "description": "Crëwch a phrofwch gydrannau Joomla gyda JCB. Dechreuwch yn Playground neu ailagorwch brosiect sydd wedi’i gadw. Gallwch gael fersiwn o’r wefan y gellir ei golygu mewn ffeil ZIP neu becyn gosod y gydran. Mae canllaw MCP hefyd yn esbonio sut i weithio gyda Docker, JoomEngine Desktop a gwefannau Joomla presennol."
+     },
+     "da-DK": {
+      "subtitle": "Byg Joomla-komponenter",
+      "description": "Byg og test Joomla-komponenter med JCB. Start i Playground, eller åbn et gemt projekt igen. Hent en ZIP-fil med et websted, du kan redigere videre på, eller en installationspakke til komponenten. MCP-vejledningen dækker også Docker, JoomEngine Desktop og eksisterende Joomla-websteder."
+     },
+     "de-AT": {
+      "subtitle": "Joomla-Komponenten erstellen",
+      "description": "Erstellen und testen Sie Joomla-Komponenten mit JCB. Beginnen Sie in Playground oder öffnen Sie ein gespeichertes Projekt erneut. Sie erhalten die bearbeitbare Website als ZIP-Datei oder ein Installationspaket für die Komponente. Der MCP-Leitfaden behandelt außerdem Docker, JoomEngine Desktop und bestehende Joomla-Websites."
+     },
+     "de-CH": {
+      "subtitle": "Joomla-Komponenten erstellen",
+      "description": "Erstellen und testen Sie Joomla-Komponenten mit JCB. Starten Sie in Playground oder öffnen Sie ein gespeichertes Projekt erneut. Sie erhalten die bearbeitbare Website als ZIP-Datei oder ein Installationspaket für die Komponente. Der MCP-Leitfaden behandelt ausserdem Docker, JoomEngine Desktop und bestehende Joomla-Websites."
+     },
+     "de-DE": {
+      "subtitle": "Joomla-Komponenten erstellen",
+      "description": "Erstellen und testen Sie Joomla-Komponenten mit JCB. Starten Sie in Playground oder öffnen Sie ein gespeichertes Projekt erneut. Sie erhalten die bearbeitbare Website als ZIP-Datei oder ein Installationspaket für die Komponente. Der MCP-Leitfaden behandelt außerdem Docker, JoomEngine Desktop und bestehende Joomla-Websites."
+     },
+     "el-GR": {
+      "subtitle": "Δημιουργία εφαρμογών Joomla",
+      "description": "Δημιουργήστε και δοκιμάστε εφαρμογές για το Joomla με το JCB. Ξεκινήστε στο Playground ή ανοίξτε ξανά ένα αποθηκευμένο έργο. Λάβετε ένα αρχείο ZIP με την επεξεργάσιμη έκδοση του ιστοτόπου ή ένα πακέτο εγκατάστασης. Ο οδηγός MCP καλύπτει επίσης το Docker, το JoomEngine Desktop και τους υπάρχοντες ιστοτόπους Joomla."
+     },
+     "es-419": {
+      "subtitle": "Crea componentes para Joomla",
+      "description": "Crea y prueba componentes para Joomla con JCB. Comienza en Playground o vuelve a abrir un proyecto guardado. Obtén una versión editable del sitio en un archivo ZIP o el instalador del componente. La guía de MCP también cubre Docker, JoomEngine Desktop y los sitios Joomla existentes."
+     },
+     "es-AR": {
+      "subtitle": "Creá componentes para Joomla",
+      "description": "Creá y probá componentes para Joomla con JCB. Empezá en Playground o volvé a abrir un proyecto guardado. Descargá el sitio editable en un archivo ZIP o el instalador del componente. La guía de MCP también explica cómo trabajar con Docker, JoomEngine Desktop y sitios Joomla existentes."
+     },
+     "es-ES": {
+      "subtitle": "Crea componentes para Joomla",
+      "description": "Crea y prueba componentes para Joomla con JCB. Empieza en Playground o vuelve a abrir un proyecto guardado. Descarga una versión editable del sitio web en un archivo ZIP o el paquete de instalación del componente. La guía de MCP también explica cómo trabajar con Docker, JoomEngine Desktop y sitios Joomla existentes."
+     },
+     "es-MX": {
+      "subtitle": "Crea componentes para Joomla",
+      "description": "Crea y prueba componentes para Joomla con JCB. Inicia en Playground o vuelve a abrir un proyecto guardado. Descarga el sitio editable en un archivo ZIP o el instalador del componente. La guía de MCP también explica cómo trabajar con Docker, JoomEngine Desktop y sitios Joomla existentes."
+     },
+     "et-EE": {
+      "subtitle": "Loo Joomla komponente",
+      "description": "Loo ja testi Joomla komponente JCB abil. Alusta keskkonnas Playground või ava salvestatud projekt uuesti. Laadi alla muudetav veebisait ZIP-arhiivina või paigalduspakett. MCP juhend selgitab ka rakenduste Docker ja JoomEngine Desktop kasutamist ning tööd olemasolevate Joomla veebisaitidega."
+     },
+     "eu-ES": {
+      "subtitle": "Sortu Joomla osagaiak",
+      "description": "Sortu eta probatu Joomla osagaiak JCB erabiliz. Hasi lanean Playground ingurunean edo ireki berriro gordetako proiektu bat. Eskuratu webgunearen bertsio editagarria ZIP fitxategi batean edo osagaiaren instalazio-paketea. MCP gidak Docker eta JoomEngine Desktop nola erabili eta lehendik dauden Joomla webguneekin nola lan egin ere azaltzen du."
+     },
+     "fa-IR": {
+      "subtitle": "ساخت کامپوننت‌های Joomla",
+      "description": "با JCB کامپوننت‌های Joomla را بسازید و آزمایش کنید. از Playground شروع کنید یا پروژه‌ای ذخیره‌شده را دوباره باز کنید. سایت قابل ویرایش را در قالب فایل ZIP دریافت کنید یا بستهٔ نصب را بگیرید. راهنمای MCP کار با Docker، JoomEngine Desktop و سایت‌های موجود Joomla را هم توضیح می‌دهد."
+     },
+     "fi-FI": {
+      "subtitle": "Luo Joomla-komponentteja",
+      "description": "Luo ja testaa Joomla-komponentteja JCB:n avulla. Aloita Playground-ympäristössä tai avaa tallennettu projekti uudelleen. Saat muokattavan sivuston ZIP-tiedostona tai komponentin asennuspaketin. MCP-oppaassa käsitellään myös Docker- ja JoomEngine Desktop -työkalujen käyttöä sekä työskentelyä olemassa olevien Joomla-sivustojen kanssa."
+     },
+     "fil-PH": {
+      "subtitle": "Gumawa ng Joomla component",
+      "description": "Gumawa ng mga component para sa Joomla at subukan ang mga ito gamit ang JCB. Magsimula ng bagong proyekto sa Playground o muling buksan ang naka-save na proyekto. I-download ang buong site bilang ZIP file para ma-edit ito sa ibang pagkakataon, o kunin ang installer. Ipinapaliwanag din sa gabay sa MCP kung paano gamitin ang Docker, JoomEngine Desktop at mga kasalukuyang Joomla site."
+     },
+     "fr-BE": {
+      "subtitle": "Créez des composants Joomla",
+      "description": "Créez et testez des composants Joomla avec JCB. Commencez dans Playground ou rouvrez un projet enregistré. Obtenez une version modifiable du site dans une archive ZIP ou le paquet d’installation du composant. Le guide MCP couvre aussi Docker, JoomEngine Desktop et les sites Joomla existants."
+     },
+     "fr-CA": {
+      "subtitle": "Créez des composants Joomla",
+      "description": "Créez et testez des composants Joomla avec JCB. Commencez dans Playground ou rouvrez un projet sauvegardé. Obtenez une version modifiable du site Web dans un fichier ZIP ou le programme d’installation du composant. Le guide MCP traite aussi de Docker, de JoomEngine Desktop et des sites Joomla existants."
+     },
+     "fr-CH": {
+      "subtitle": "Créez des composants Joomla",
+      "description": "Créez et testez des composants Joomla avec JCB. Démarrez dans Playground ou reprenez un projet enregistré. Téléchargez une version modifiable du site au format ZIP ou le paquet d’installation du composant. Le guide MCP traite également de Docker, de JoomEngine Desktop et des sites Joomla existants."
+     },
+     "fr-FR": {
+      "subtitle": "Créez des composants Joomla",
+      "description": "Créez et testez des composants Joomla avec JCB. Démarrez dans Playground ou reprenez un projet enregistré. Obtenez une version modifiable du site au format ZIP ou le paquet d’installation du composant. Le guide MCP couvre également Docker, JoomEngine Desktop et les sites Joomla existants."
+     },
+     "ga-IE": {
+      "subtitle": "Comhpháirteanna Joomla le JCB",
+      "description": "Cruthaigh agus tástáil comhpháirteanna Joomla le JCB. Tosaigh i dtimpeallacht Playground nó athoscail tionscadal a shábháil tú. Faigh leagan den suíomh is féidir leat a chur in eagar i gcomhad ZIP nó pacáiste suiteála don chomhpháirt. Mínítear sa treoir MCP freisin conas oibriú le Docker, JoomEngine Desktop agus suíomhanna Joomla atá ann cheana."
+     },
+     "gl-ES": {
+      "subtitle": "Crea compoñentes para Joomla",
+      "description": "Crea e proba compoñentes para Joomla con JCB. Comeza en Playground ou volve abrir un proxecto gardado. Obtén o sitio web editable nun ficheiro ZIP ou o paquete de instalación do compoñente. A guía de MCP tamén explica como traballar con Docker, JoomEngine Desktop e sitios Joomla existentes."
+     },
+     "gu-IN": {
+      "subtitle": "Joomla કમ્પોનન્ટ બનાવો",
+      "description": "JCB વડે Joomla કમ્પોનન્ટ બનાવો અને તેનું પરીક્ષણ કરો. Playground માં નવો પ્રોજેક્ટ શરૂ કરો અથવા સાચવેલો પ્રોજેક્ટ ફરી ખોલો. સાઇટમાં પછીથી ફેરફાર કરવા માટે તેની ZIP ફાઇલ મેળવો અથવા ઇન્સ્ટોલર ડાઉનલોડ કરો. MCP માર્ગદર્શિકામાં Docker, JoomEngine Desktop અને હાલની Joomla સાઇટ્સ સાથે કામ કરવાની રીત પણ સમજાવી છે."
+     },
+     "ha-NG": {
+      "subtitle": "Gina sassan Joomla",
+      "description": "Yi amfani da JCB wajen gina sassan Joomla da gwada su. Fara a Playground ko sake buɗe aikin da aka adana. Samu fayil ɗin ZIP mai ɗauke da gidan yanar gizon da za ka iya gyarawa ko kuma manhajar shigarwa. Jagorar MCP ta kuma yi bayani kan Docker da JoomEngine Desktop da kuma gidajen yanar gizon Joomla da ake da su."
+     },
+     "he-IL": {
+      "subtitle": "בניית רכיבים ל־Joomla",
+      "description": "אפשר לבנות ולבדוק רכיבים ל־Joomla בעזרת JCB. מתחילים ב־Playground או פותחים מחדש פרויקט שמור. אפשר לקבל קובץ ZIP עם אתר שניתן לעריכה או חבילת התקנה. מדריך MCP מסביר גם איך לעבוד עם Docker, עם JoomEngine Desktop ועם אתרי Joomla קיימים."
+     },
+     "hi-IN": {
+      "subtitle": "Joomla कंपोनेंट बनाएँ",
+      "description": "JCB से Joomla कंपोनेंट बनाएँ और उनका परीक्षण करें। Playground में नया प्रोजेक्ट शुरू करें या पहले से सेव किया हुआ प्रोजेक्ट फिर से खोलें। बाद में बदलाव करने के लिए पूरी साइट की ZIP फ़ाइल डाउनलोड करें या इंस्टॉलर लें। MCP गाइड में Docker, JoomEngine Desktop और मौजूदा Joomla साइटों के साथ काम करने का तरीका भी बताया गया है।"
+     },
+     "hr-HR": {
+      "subtitle": "Izradite Joomla komponente",
+      "description": "Izradite i testirajte Joomla komponente pomoću alata JCB. Započnite u okruženju Playground ili ponovno otvorite spremljeni projekt. Preuzmite ZIP arhivu s web-mjestom koje možete uređivati ili instalacijski paket. Vodič za MCP obuhvaća i Docker, JoomEngine Desktop te postojeća Joomla web-mjesta."
+     },
+     "hu-HU": {
+      "subtitle": "Joomla-komponensek készítése",
+      "description": "Készítsen és teszteljen Joomla-komponenseket a JCB segítségével. Kezdje a munkát a Playground környezetben, vagy nyisson meg újra egy mentett projektet. Kérje a szerkeszthető webhelyet ZIP-archívumban vagy a komponens telepítőcsomagját. Az MCP útmutató a Docker és a JoomEngine Desktop használatára, valamint a meglévő Joomla-webhelyekre is kitér."
+     },
+     "hy-AM": {
+      "subtitle": "Ստեղծեք Joomla-ի բաղադրիչներ",
+      "description": "JCB-ի միջոցով ստեղծեք և փորձարկեք Joomla-ի բաղադրիչներ։ Սկսեք աշխատանքը Playground-ում կամ կրկին բացեք պահված նախագիծը։ Ստացեք կայքի խմբագրվող տարբերակը ZIP արխիվով կամ տեղադրման փաթեթը։ MCP-ի ուղեցույցում նկարագրված է նաև, թե ինչպես աշխատել Docker-ի, JoomEngine Desktop-ի և Joomla-ով ստեղծված գործող կայքերի հետ։"
+     },
+     "id-ID": {
+      "subtitle": "Buat komponen Joomla",
+      "description": "Buat dan uji komponen Joomla dengan JCB. Mulai proyek baru di Playground atau buka kembali proyek yang sudah disimpan. Unduh situs lengkap dalam berkas ZIP agar dapat disunting lagi, atau dapatkan paket instalasi komponen. Panduan MCP juga membahas cara bekerja dengan Docker, JoomEngine Desktop, dan situs Joomla yang sudah ada."
+     },
+     "ig-NG": {
+      "subtitle": "Rụpụta akụkụ Joomla",
+      "description": "Jiri JCB rụpụta ma nwalee akụkụ Joomla. Bido na Playground ma ọ bụ mepee ọrụ echekwara ọzọ. Nweta faịlụ ZIP nwere weebụsaịtị ị nwere ike idezi ma ọ bụ ngwá ọrụ nrụnye. Ntụziaka MCP na-akọwakwa Docker, JoomEngine Desktop na weebụsaịtị Joomla ndị dị adị."
+     },
+     "is-IS": {
+      "subtitle": "Búðu til Joomla-íhluti",
+      "description": "Búðu til og prófaðu Joomla-íhluti með JCB. Byrjaðu í Playground eða opnaðu vistað verkefni aftur. Fáðu vefinn sem ZIP-skrá til frekari breytinga eða sæktu uppsetningarpakka fyrir íhlutinn. Í leiðbeiningunum um MCP er einnig fjallað um Docker, JoomEngine Desktop og Joomla-vefi sem þegar eru í notkun."
+     },
+     "it-IT": {
+      "subtitle": "Crea componenti Joomla",
+      "description": "Crea e testa componenti Joomla con JCB. Inizia in Playground o riapri un progetto salvato. Ottieni una versione modificabile del sito in un archivio ZIP o il pacchetto di installazione del componente. La guida MCP spiega anche come lavorare con Docker, JoomEngine Desktop e siti Joomla esistenti."
+     },
+     "ja-JP": {
+      "subtitle": "Joomla コンポーネントを作成",
+      "description": "JCB で Joomla コンポーネントを作成し、テストできます。Playground で新しいプロジェクトを始めるか、保存したプロジェクトを開いて作業を再開します。後から編集できるようにサイト全体を ZIP ファイルでダウンロードするか、コンポーネントのインストーラーを入手できます。MCP ガイドでは、Docker、JoomEngine Desktop、既存の Joomla サイトで作業する方法も紹介しています。"
+     },
+     "ka-GE": {
+      "subtitle": "შექმენით Joomla-ს კომპონენტები",
+      "description": "შექმენით და გამოცადეთ Joomla-ს კომპონენტები JCB-ის დახმარებით. დაიწყეთ მუშაობა Playground-ში ან ხელახლა გახსენით შენახული პროექტი. მიიღეთ საიტის რედაქტირებადი ვერსია ZIP არქივის სახით ან საინსტალაციო პაკეტი. MCP-ის გზამკვლევში ასევე აღწერილია, როგორ იმუშაოთ Docker-თან, JoomEngine Desktop-თან და Joomla-ზე შექმნილ არსებულ საიტებთან."
+     },
+     "kk-KZ": {
+      "subtitle": "Joomla компоненттерін жасаңыз",
+      "description": "JCB көмегімен Joomla компоненттерін жасап, сынап көріңіз. Жұмысты Playground ортасында бастаңыз немесе сақталған жобаны қайта ашыңыз. Сайттың өңдеуге болатын нұсқасын ZIP архиві түрінде немесе орнату пакетін алыңыз. MCP нұсқаулығында Docker, JoomEngine Desktop және қолданыстағы Joomla сайттарымен жұмыс істеу жолдары да түсіндіріледі."
+     },
+     "km-KH": {
+      "subtitle": "បង្កើតសមាសភាគ Joomla",
+      "description": "ប្រើ JCB ដើម្បីបង្កើត និងសាកល្បងសមាសភាគ Joomla។ ចាប់ផ្ដើមគម្រោងថ្មីក្នុង Playground ឬបើកគម្រោងដែលបានរក្សាទុកឡើងវិញ។ ទាញយកគេហទំព័រទាំងមូលជាឯកសារ ZIP ដើម្បីកែសម្រួលនៅពេលក្រោយ ឬទាញយកកម្មវិធីដំឡើងសមាសភាគ។ មគ្គុទ្ទេសក៍ MCP ក៏ពន្យល់ពីរបៀបធ្វើការជាមួយ Docker, JoomEngine Desktop និងគេហទំព័រ Joomla ដែលមានស្រាប់ផងដែរ។"
+     },
+     "kn-IN": {
+      "subtitle": "Joomla ಘಟಕಗಳನ್ನು ರಚಿಸಿ",
+      "description": "JCB ಬಳಸಿ Joomla ಘಟಕಗಳನ್ನು ರಚಿಸಿ ಮತ್ತು ಪರೀಕ್ಷಿಸಿ. Playground ನಲ್ಲಿ ಹೊಸ ಪ್ರಾಜೆಕ್ಟ್ ಪ್ರಾರಂಭಿಸಿ ಅಥವಾ ಉಳಿಸಿದ ಪ್ರಾಜೆಕ್ಟ್ ಅನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ. ನಂತರ ಬದಲಾವಣೆ ಮಾಡಲು ಸಂಪೂರ್ಣ ಜಾಲತಾಣವನ್ನು ZIP ಕಡತವಾಗಿ ಪಡೆಯಿರಿ ಅಥವಾ ಸ್ಥಾಪನಾ ಪ್ಯಾಕೇಜ್ ಪಡೆಯಿರಿ. Docker, JoomEngine Desktop ಹಾಗೂ ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ Joomla ಜಾಲತಾಣಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುವ ವಿಧಾನವನ್ನೂ MCP ಮಾರ್ಗದರ್ಶಿ ವಿವರಿಸುತ್ತದೆ."
+     },
+     "ko-KR": {
+      "subtitle": "Joomla 구성 요소 만들기",
+      "description": "JCB로 Joomla 구성 요소를 만들고 테스트하세요. Playground에서 새 프로젝트를 시작하거나 저장한 프로젝트를 다시 열 수 있습니다. 나중에 편집할 수 있도록 사이트 전체를 ZIP 파일로 다운로드하거나 구성 요소 설치 파일을 받으세요. MCP 가이드에서는 Docker, JoomEngine Desktop, 기존 Joomla 사이트에서 작업하는 방법도 설명합니다."
+     },
+     "ku-TR": {
+      "subtitle": "Pêkhateyên Joomla çêkin",
+      "description": "Bi JCB pêkhateyên Joomla çêkin û biceribînin. Di Playground de dest pê bikin an projeyeke tomarkirî ji nû ve vekin. Malpereke ku hûn dikarin biguherînin di dosyeyeke ZIP de bistînin an bernameyeke sazkirinê hilbijêrin. Rêbera MCP herwiha kar bi Docker, JoomEngine Desktop û malperên heyî yên Joomla re rave dike."
+     },
+     "lt-LT": {
+      "subtitle": "Kurkite „Joomla“ komponentus",
+      "description": "Kurkite ir išbandykite „Joomla“ komponentus naudodami JCB. Pradėkite darbą „Playground“ aplinkoje arba vėl atverkite išsaugotą projektą. Gaukite ZIP archyvą su redaguojama svetainės versija arba diegimo paketą. MCP vadove taip pat aprašoma, kaip dirbti su „Docker“, „JoomEngine Desktop“ ir esamomis „Joomla“ svetainėmis."
+     },
+     "lv-LV": {
+      "subtitle": "Veidojiet Joomla komponentus",
+      "description": "Veidojiet un testējiet Joomla komponentus ar JCB. Sāciet darbu vidē Playground vai atkārtoti atveriet saglabātu projektu. Saņemiet ZIP arhīvu ar rediģējamu vietnes versiju vai instalācijas pakotni. MCP ceļvedī aprakstīts arī darbs ar Docker, JoomEngine Desktop un esošajām Joomla vietnēm."
+     },
+     "mg-MG": {
+      "subtitle": "Mamoròna singa ho an’i Joomla",
+      "description": "Ampiasao ny JCB hamoronana sy hitsapana singa ho an’i Joomla. Atombohy ao amin’ny Playground na sokafy indray ny tetikasa efa voatahiry. Mahazoa rakitra ZIP misy tranonkala azo ovaina na rindranasa fametrahana. Hazavain’ny torolalana MCP koa ny fomba ampiasana ny Docker sy ny JoomEngine Desktop ary ny tranonkala Joomla efa misy."
+     },
+     "mk-MK": {
+      "subtitle": "Креирајте Joomla компоненти",
+      "description": "Креирајте и тестирајте компоненти за Joomla со JCB. Започнете во Playground или повторно отворете зачуван проект. Добијте ZIP архива со верзија на веб-локацијата што можете да ја уредувате или пакет за инсталација. Водичот за MCP ја опфаќа и работата со Docker, JoomEngine Desktop и постојни веб-локации на Joomla."
+     },
+     "ml-IN": {
+      "subtitle": "Joomla ഘടകങ്ങൾ നിർമിക്കുക",
+      "description": "JCB ഉപയോഗിച്ച് Joomla ഘടകങ്ങൾ നിർമിച്ച് പരിശോധിക്കുക. Playground ഉപയോഗിച്ച് പുതിയൊരു പ്രോജക്റ്റ് ആരംഭിക്കുകയോ സേവ് ചെയ്ത പ്രോജക്റ്റ് വീണ്ടും തുറക്കുകയോ ചെയ്യുക. പിന്നീട് മാറ്റങ്ങൾ വരുത്താൻ സൈറ്റ് മുഴുവൻ ZIP ഫയലായി ഡൗൺലോഡ് ചെയ്യാം. പകരം ഇൻസ്റ്റാളറും ലഭിക്കും. Docker, JoomEngine Desktop, നിലവിലുള്ള Joomla സൈറ്റുകൾ എന്നിവയിൽ പ്രവർത്തിക്കുന്ന വിധവും MCP മാർഗനിർദേശത്തിലുണ്ട്."
+     },
+     "mn-MN": {
+      "subtitle": "Joomla компонент бүтээх",
+      "description": "JCB ашиглан Joomla компонент бүтээж, туршаарай. Playground дээр шинэ төсөл эхлүүлэх эсвэл хадгалсан төслөө дахин нээх боломжтой. Дараа нь засварлахын тулд сайтаа бүхэлд нь ZIP файлаар татаж авах эсвэл суулгагчийг сонгоорой. MCP гарын авлагад Docker, JoomEngine Desktop болон одоо ашиглаж буй Joomla сайт дээр хэрхэн ажиллахыг мөн тайлбарласан."
+     },
+     "mr-IN": {
+      "subtitle": "Joomla घटक तयार करा",
+      "description": "JCB वापरून Joomla घटक तयार करा आणि त्यांची चाचणी घ्या. Playground मध्ये नवीन प्रकल्प सुरू करा किंवा जतन केलेला प्रकल्प पुन्हा उघडा. नंतर बदल करण्यासाठी संपूर्ण साइटची ZIP फाइल डाउनलोड करा किंवा इन्स्टॉलर मिळवा. Docker, JoomEngine Desktop आणि विद्यमान Joomla साइटवर काम कसे करायचे हेही MCP मार्गदर्शिकेत सांगितले आहे."
+     },
+     "ms-MY": {
+      "subtitle": "Bina komponen Joomla",
+      "description": "Bina dan uji komponen Joomla dengan JCB. Mulakan projek baharu dalam Playground atau buka semula projek yang telah disimpan. Muat turun keseluruhan laman dalam format ZIP untuk disunting kemudian atau dapatkan pemasang komponen. Panduan MCP juga menerangkan cara menggunakan Docker, JoomEngine Desktop dan laman Joomla sedia ada."
+     },
+     "mt-MT": {
+      "subtitle": "Oħloq komponenti għal Joomla",
+      "description": "Oħloq u ttestja komponenti għal Joomla b’JCB. Ibda fi Playground jew erġa’ iftaħ proġett li ssejvjajt. Niżżel verżjoni tas-sit li tista’ teditja f’fajl ZIP jew il-pakkett tal-installazzjoni tal-komponent. Il-gwida dwar MCP tkopri wkoll Docker, JoomEngine Desktop u siti eżistenti ta’ Joomla."
+     },
+     "my-MM": {
+      "subtitle": "Joomla အစိတ်အပိုင်း ဖန်တီးပါ",
+      "description": "JCB ဖြင့် Joomla အစိတ်အပိုင်းများကို ဖန်တီးပြီး စမ်းသပ်ပါ။ Playground တွင် ပရောဂျက်အသစ်တစ်ခု စတင်ပါ သို့မဟုတ် သိမ်းထားသော ပရောဂျက်ကို ပြန်ဖွင့်ပါ။ နောက်ပိုင်းတွင် ပြင်ဆင်နိုင်ရန် ဝဘ်ဆိုက်ကို ZIP ဖိုင်အဖြစ် ရယူပါ သို့မဟုတ် ထည့်သွင်းရန် ပရိုဂရမ်ကို ရယူပါ။ MCP လမ်းညွှန်တွင် Docker၊ JoomEngine Desktop နှင့် လက်ရှိ Joomla ဝဘ်ဆိုက်များကို အသုံးပြုနည်းလည်း ပါဝင်ပါသည်။"
+     },
+     "nb-NO": {
+      "subtitle": "Lag Joomla-komponenter",
+      "description": "Lag og test Joomla-komponenter med JCB. Start i Playground eller åpne et lagret prosjekt på nytt. Last ned en ZIP-fil med nettstedet du kan redigere videre, eller en installasjonspakke for komponenten. MCP-veiledningen tar også for seg Docker, JoomEngine Desktop og eksisterende Joomla-nettsteder."
+     },
+     "ne-NP": {
+      "subtitle": "Joomla कम्पोनेन्ट बनाउनुहोस्",
+      "description": "JCB प्रयोग गरेर Joomla कम्पोनेन्ट बनाउनुहोस् र परीक्षण गर्नुहोस्। Playground मा नयाँ परियोजना सुरु गर्नुहोस् वा सुरक्षित राखेको परियोजना फेरि खोल्नुहोस्। पछि सम्पादन गर्न पूरै साइटको ZIP फाइल डाउनलोड गर्नुहोस् वा इन्स्टलर लिनुहोस्। MCP निर्देशिकामा Docker, JoomEngine Desktop र विद्यमान Joomla साइटहरूमा काम गर्ने तरिका पनि समेटिएको छ।"
+     },
+     "nl-BE": {
+      "subtitle": "Bouw Joomla-componenten",
+      "description": "Bouw en test Joomla-componenten met JCB. Ga aan de slag in Playground of open een bewaard project opnieuw. Download een ZIP-bestand met de bewerkbare website of een installatiepakket voor je Joomla-component. De MCP-handleiding behandelt ook Docker, JoomEngine Desktop en bestaande Joomla-websites."
+     },
+     "nl-NL": {
+      "subtitle": "Bouw Joomla-componenten",
+      "description": "Bouw en test Joomla-componenten met JCB. Begin in Playground of open een opgeslagen project opnieuw. Download een ZIP-bestand met de bewerkbare website of een installatiepakket voor je Joomla-component. De MCP-handleiding behandelt ook Docker, JoomEngine Desktop en bestaande Joomla-websites."
+     },
+     "nn-NO": {
+      "subtitle": "Lag Joomla-komponentar",
+      "description": "Lag og test Joomla-komponentar med JCB. Start i Playground eller opne eit lagra prosjekt på nytt. Last ned ei ZIP-fil med nettstaden du kan redigere vidare, eller ein installasjonspakke for komponenten. MCP-rettleiinga tek òg for seg Docker, JoomEngine Desktop og eksisterande Joomla-nettstader."
+     },
+     "pa-IN": {
+      "subtitle": "Joomla ਕੰਪੋਨੈਂਟ ਬਣਾਓ",
+      "description": "JCB ਨਾਲ Joomla ਕੰਪੋਨੈਂਟ ਬਣਾਓ ਅਤੇ ਉਨ੍ਹਾਂ ਦੀ ਜਾਂਚ ਕਰੋ। Playground ਵਿੱਚ ਨਵਾਂ ਪ੍ਰੋਜੈਕਟ ਸ਼ੁਰੂ ਕਰੋ ਜਾਂ ਸੰਭਾਲਿਆ ਹੋਇਆ ਪ੍ਰੋਜੈਕਟ ਮੁੜ ਖੋਲ੍ਹੋ। ਬਾਅਦ ਵਿੱਚ ਬਦਲਾਅ ਕਰਨ ਲਈ ਪੂਰੀ ਸਾਈਟ ਦੀ ZIP ਫ਼ਾਈਲ ਡਾਊਨਲੋਡ ਕਰੋ ਜਾਂ ਇੰਸਟਾਲਰ ਲਵੋ। MCP ਗਾਈਡ ਵਿੱਚ Docker, JoomEngine Desktop ਅਤੇ ਮੌਜੂਦਾ Joomla ਸਾਈਟਾਂ ਨਾਲ ਕੰਮ ਕਰਨ ਦਾ ਤਰੀਕਾ ਵੀ ਦੱਸਿਆ ਗਿਆ ਹੈ।"
+     },
+     "pl-PL": {
+      "subtitle": "Twórz komponenty Joomla",
+      "description": "Twórz i testuj komponenty do systemu Joomla za pomocą JCB. Zacznij pracę w środowisku Playground lub ponownie otwórz zapisany projekt. Pobierz archiwum ZIP z witryną do dalszej edycji albo pakiet instalacyjny komponentu. Przewodnik po MCP opisuje również pracę z narzędziami Docker i JoomEngine Desktop oraz z istniejącymi witrynami opartymi na Joomla."
+     },
+     "ps-AF": {
+      "subtitle": "د Joomla برخې جوړې کړئ",
+      "description": "د JCB په وسیله د Joomla برخې جوړې او وازمویئ. په Playground کې پیل وکړئ یا یوه خوندي شوې پروژه بیا پرانیزئ. د داسې وېبپاڼې ZIP فایل ترلاسه کړئ چې سمون پکې راوستلی شئ، یا د نصبولو بسته واخلئ. د MCP لارښود د Docker، JoomEngine Desktop او د Joomla د شته وېبپاڼو په اړه هم معلومات درکوي."
+     },
+     "pt-BR": {
+      "subtitle": "Crie componentes Joomla",
+      "description": "Crie e teste componentes Joomla com o JCB. Comece no Playground ou reabra um projeto salvo. Baixe o site editável em um arquivo ZIP ou obtenha o instalador do componente. O guia do MCP também aborda o Docker, o JoomEngine Desktop e sites Joomla existentes."
+     },
+     "pt-PT": {
+      "subtitle": "Crie componentes para Joomla",
+      "description": "Crie e teste componentes para Joomla com o JCB. Comece no Playground ou volte a abrir um projeto guardado. Obtenha uma versão editável do site num ficheiro ZIP ou o pacote de instalação do componente. O guia do MCP também explica como trabalhar com o Docker, o JoomEngine Desktop e sites Joomla existentes."
+     },
+     "ro-RO": {
+      "subtitle": "Creează componente Joomla",
+      "description": "Creează și testează componente Joomla cu JCB. Începe în Playground sau redeschide un proiect salvat. Obține o arhivă ZIP cu site-ul pe care îl poți edita în continuare sau un pachet de instalare. Ghidul MCP acoperă și lucrul cu Docker, JoomEngine Desktop și site-urile Joomla existente."
+     },
+     "ru-RU": {
+      "subtitle": "Создавайте компоненты Joomla",
+      "description": "Создавайте и тестируйте компоненты Joomla с помощью JCB. Начните работу в Playground или заново откройте сохранённый проект. Получите ZIP-архив с редактируемой версией сайта или установочный пакет компонента. В руководстве по MCP также описана работа с Docker, JoomEngine Desktop и существующими сайтами на Joomla."
+     },
+     "rw-RW": {
+      "subtitle": "Kora ibice bya Joomla",
+      "description": "Koresha JCB mu gukora no kugerageza ibice bya Joomla. Tangirira muri Playground cyangwa wongere ufungure umushinga wabitswe. Bona dosiye ya ZIP irimo urubuga ushobora guhindura cyangwa ipaki yo kwinjizamo porogaramu. Imfashanyigisho ya MCP isobanura kandi uko wakoresha Docker, JoomEngine Desktop n’imbuga za Joomla zisanzweho."
+     },
+     "si-LK": {
+      "subtitle": "Joomla සංරචක සාදන්න",
+      "description": "JCB භාවිතයෙන් Joomla සංරචක සාදා පරීක්ෂා කරන්න. Playground තුළ නව ව්යාපෘතියක් අරඹන්න හෝ සුරැකි ව්යාපෘතියක් නැවත විවෘත කරන්න. පසුව සංස්කරණය කිරීමට මුළු වෙබ් අඩවියම ZIP ගොනුවක් ලෙස බාගන්න හෝ ස්ථාපකය ලබාගන්න. Docker, JoomEngine Desktop සහ දැනට පවතින Joomla වෙබ් අඩවි සමඟ වැඩ කරන ආකාරය ද MCP මාර්ගෝපදේශයේ විස්තර කර ඇත."
+     },
+     "sk-SK": {
+      "subtitle": "Tvorba komponentov pre Joomla",
+      "description": "Vytvárajte a testujte komponenty pre systém Joomla pomocou nástroja JCB. Začnite v prostredí Playground alebo znova otvorte uložený projekt. Získajte archív ZIP s webom, ktorý môžete ďalej upravovať, alebo inštalačný balík. Príručka k MCP opisuje aj prácu s nástrojmi Docker a JoomEngine Desktop a s existujúcimi webmi na platforme Joomla."
+     },
+     "sl-SI": {
+      "subtitle": "Ustvarite komponente za Joomla",
+      "description": "Z orodjem JCB ustvarjajte in preizkušajte komponente za sistem Joomla. Začnite v okolju Playground ali znova odprite shranjen projekt. Prenesite arhiv ZIP s spletnim mestom za nadaljnje urejanje ali namestitveni paket. Vodnik za MCP opisuje tudi delo z orodjema Docker in JoomEngine Desktop ter obstoječimi spletnimi mesti na platformi Joomla."
+     },
+     "sn-ZW": {
+      "subtitle": "Vaka zvikamu zveJoomla",
+      "description": "Shandisa JCB kuvaka uye kuyedza zvikamu zveJoomla. Tanga muPlayground kana kuvhurazve purojekiti yakachengetwa. Wana faira reZIP rine saiti yaunogona kugadzirisa kana chirongwa chekuisa software. Gwaro reMCP rinotsanangurawo Docker, JoomEngine Desktop nemasaiti eJoomla agara aripo."
+     },
+     "so-SO": {
+      "subtitle": "Dhis qaybaha Joomla",
+      "description": "Adeegso JCB si aad u dhisto una tijaabiso qaybaha Joomla. Ka bilow Playground ama dib u fur mashruuc kaydsan. Hel fayl ZIP ah oo ka kooban degel aad wax ka beddeli karto ama hel xirmo rakibid. Hagaha MCP wuxuu kaloo sharxayaa Docker, JoomEngine Desktop iyo degellada Joomla ee hore u jiray."
+     },
+     "sq-AL": {
+      "subtitle": "Krijo komponentë për Joomla",
+      "description": "Krijo dhe testo komponentë për Joomla me JCB. Fillo në Playground ose rihap një projekt të ruajtur. Merr një arkiv ZIP me faqen që mund ta redaktosh ose një paketë instalimi. Udhëzuesi për MCP mbulon edhe Docker, JoomEngine Desktop dhe faqet ekzistuese në Joomla."
+     },
+     "sr-Latn-RS": {
+      "subtitle": "Razvoj komponenti za Joomla",
+      "description": "Napravite i testirajte komponente za sistem Joomla pomoću alata JCB. Počnite u okruženju Playground ili ponovo otvorite sačuvani projekat. Preuzmite ZIP arhivu sa sajtom koji možete dalje da uređujete ili instalacioni paket. Vodič za MCP obuhvata i rad sa alatima Docker i JoomEngine Desktop i postojećim sajtovima na platformi Joomla."
+     },
+     "sr-RS": {
+      "subtitle": "Развој компоненти за Joomla",
+      "description": "Направите и тестирајте компоненте за систем Joomla помоћу алата JCB. Почните у окружењу Playground или поново отворите сачувани пројекат. Преузмите ZIP архиву са сајтом који можете даље да уређујете или инсталациони пакет. Водич за MCP обухвата и рад са алатима Docker и JoomEngine Desktop и постојећим сајтовима на платформи Joomla."
+     },
+     "st-ZA": {
+      "subtitle": "Haha dikarolo tsa Joomla",
+      "description": "Sebedisa JCB ho haha le ho leka dikarolo tsa Joomla. Qala ho Playground kapa o bule projeke e bolokilweng hape. Fumana faele ya ZIP e nang le webosaete eo o ka e hlophisang kapa lenaneo la ho kenya software. Tataiso ya MCP e boetse e hlalosa Docker, JoomEngine Desktop le diwebosaete tsa Joomla tse seng di ntse di le teng."
+     },
+     "sv-SE": {
+      "subtitle": "Skapa Joomla-komponenter",
+      "description": "Skapa och testa Joomla-komponenter med JCB. Börja i Playground eller öppna ett sparat projekt igen. Hämta en redigerbar version av webbplatsen som ZIP-fil eller ett installationspaket för komponenten. MCP-guiden tar även upp Docker, JoomEngine Desktop och befintliga Joomla-webbplatser."
+     },
+     "sw-KE": {
+      "subtitle": "Unda vipengele vya Joomla",
+      "description": "Tumia JCB kuunda na kujaribu vipengele vya Joomla. Anza kwenye Playground au fungua tena mradi uliohifadhiwa. Pata faili la ZIP lenye tovuti unayoweza kuhariri au kifurushi cha usakinishaji. Mwongozo wa MCP pia unaeleza jinsi ya kutumia Docker, JoomEngine Desktop na tovuti zilizopo za Joomla."
+     },
+     "sw-TZ": {
+      "subtitle": "Tengeneza vipengele vya Joomla",
+      "description": "Tengeneza na ujaribu vipengele vya Joomla kwa kutumia JCB. Anza kwenye Playground au fungua tena mradi uliouhifadhi. Pata tovuti unayoweza kuhariri katika faili la ZIP au chagua kifurushi cha usakinishaji. Mwongozo wa MCP pia unaeleza jinsi ya kufanya kazi na Docker, JoomEngine Desktop na tovuti za Joomla zilizopo."
+     },
+     "ta-IN": {
+      "subtitle": "Joomla கூறுகளை உருவாக்கவும்",
+      "description": "JCB மூலம் Joomla கூறுகளை உருவாக்கிச் சோதிக்கவும். Playground தளத்தில் புதிய திட்டத்தைத் தொடங்கவும் அல்லது சேமித்த திட்டத்தை மீண்டும் திறக்கவும். பின்னர் திருத்துவதற்காக முழுத் தளத்தையும் ZIP கோப்பாகப் பதிவிறக்கவும் அல்லது நிறுவியைப் பெறவும். Docker, JoomEngine Desktop மற்றும் ஏற்கெனவே உள்ள Joomla தளங்களில் பணியாற்றும் முறையையும் MCP வழிகாட்டி விளக்குகிறது."
+     },
+     "te-IN": {
+      "subtitle": "Joomla భాగాలను రూపొందించండి",
+      "description": "JCBతో Joomla భాగాలను రూపొందించి పరీక్షించండి. Playgroundలో కొత్త ప్రాజెక్ట్ ప్రారంభించండి లేదా సేవ్ చేసిన ప్రాజెక్టును మళ్లీ తెరవండి. తర్వాత మార్పులు చేయడానికి మొత్తం సైటును ZIP ఫైలుగా పొందండి లేదా ఇన్స్టాలర్ తీసుకోండి. Docker, JoomEngine Desktop, ఇప్పటికే ఉన్న Joomla సైట్లలో ఎలా పని చేయాలో కూడా MCP మార్గదర్శిని వివరిస్తుంది."
+     },
+     "th-TH": {
+      "subtitle": "สร้างคอมโพเนนต์ Joomla",
+      "description": "สร้างและทดสอบคอมโพเนนต์ Joomla ด้วย JCB เริ่มโปรเจกต์ใหม่ใน Playground หรือเปิดโปรเจกต์ที่บันทึกไว้เพื่อทำงานต่อ ดาวน์โหลดทั้งเว็บไซต์เป็นไฟล์ ZIP เพื่อแก้ไขในภายหลัง หรือรับตัวติดตั้งคอมโพเนนต์ คู่มือ MCP ยังอธิบายวิธีทำงานกับ Docker, JoomEngine Desktop และเว็บไซต์ Joomla ที่มีอยู่แล้ว"
+     },
+     "tn-ZA": {
+      "subtitle": "Aga dikarolo tsa Joomla",
+      "description": "Dirisa JCB go aga le go leka dikarolo tsa Joomla. Simolola mo Playground kgotsa o bule gape porojeke e e bolokilweng. Bona faele ya ZIP e e nang le webosaete e o ka e baakanyang kgotsa lenaneo la go tsenya porokeramo. Kaedi ya MCP e tlhalosa gape Docker, JoomEngine Desktop le diwebosaete tsa Joomla tse di setseng di le teng."
+     },
+     "tr-TR": {
+      "subtitle": "Joomla bileşenleri oluşturun",
+      "description": "JCB ile Joomla bileşenleri oluşturun ve test edin. İşe Playground’da başlayın veya kayıtlı bir projeyi yeniden açın. Sitenin düzenlenebilir bir kopyasını içeren ZIP arşivini veya bileşenin kurulum paketini alın. MCP kılavuzu ayrıca Docker, JoomEngine Desktop ve mevcut Joomla siteleriyle nasıl çalışılacağını açıklar."
+     },
+     "uk-UA": {
+      "subtitle": "Створюйте компоненти Joomla",
+      "description": "Створюйте й тестуйте компоненти Joomla за допомогою JCB. Почніть роботу в Playground або знову відкрийте збережений проєкт. Отримайте ZIP-архів із версією сайту для подальшого редагування або інсталяційний пакет компонента. Посібник із MCP також описує роботу з Docker, JoomEngine Desktop і наявними сайтами на Joomla."
+     },
+     "ur-PK": {
+      "subtitle": "Joomla کمپوننٹس بنائیں",
+      "description": "JCB کی مدد سے Joomla کمپوننٹس بنائیں اور ان کی جانچ کریں۔ Playground میں نیا پروجیکٹ شروع کریں یا محفوظ کیا ہوا پروجیکٹ دوبارہ کھولیں۔ بعد میں ترمیم کے لیے پوری سائٹ کی ZIP فائل ڈاؤن لوڈ کریں یا انسٹالر حاصل کریں۔ MCP کی رہنما کتاب میں Docker، JoomEngine Desktop اور موجودہ Joomla سائٹس پر کام کرنے کا طریقہ بھی بتایا گیا ہے۔"
+     },
+     "uz-UZ": {
+      "subtitle": "Joomla komponentini yarating",
+      "description": "JCB yordamida Joomla komponentlarini yarating va sinab ko‘ring. Ishni Playground muhitida boshlang yoki saqlangan loyihani qayta oching. Saytning tahrirlash mumkin bo‘lgan versiyasini ZIP arxivi shaklida yoki o‘rnatish paketini oling. MCP qo‘llanmasida Docker, JoomEngine Desktop va mavjud Joomla saytlari bilan ishlash ham tushuntirilgan."
+     },
+     "vi-VN": {
+      "subtitle": "Tạo thành phần Joomla",
+      "description": "Tạo và kiểm thử các thành phần Joomla bằng JCB. Bắt đầu dự án mới trong Playground hoặc mở lại dự án đã lưu. Tải toàn bộ trang web dưới dạng tệp ZIP để chỉnh sửa sau hoặc tải bộ cài đặt thành phần. Hướng dẫn MCP cũng trình bày cách làm việc với Docker, JoomEngine Desktop và các trang Joomla hiện có."
+     },
+     "xh-ZA": {
+      "subtitle": "Yakha iinxalenye zeJoomla",
+      "description": "Sebenzisa iJCB ukwakha nokuvavanya iinxalenye zeJoomla. Qala kwiPlayground okanye uphinde uvule iprojekthi egciniweyo. Fumana ifayile yeZIP equlethe iwebhusayithi onokuyihlela okanye iphakheji yokufakela isoftwe. Isikhokelo seMCP sikwachaza indlela yokusebenzisa iDocker, iJoomEngine Desktop neewebhusayithi zeJoomla esele zikho."
+     },
+     "yo-NG": {
+      "subtitle": "Kọ àwọn ẹ̀yà Joomla",
+      "description": "Lo JCB láti kọ àwọn ẹ̀yà Joomla, kí o sì dán wọn wò. Bẹ̀rẹ̀ nínú Playground tàbí tún iṣẹ́ tí o ti fi pamọ́ ṣí. Gba fáìlì ZIP tó ní ojúlé wẹ́ẹ̀bù tí o lè ṣàtúnṣe tàbí gba ètò ìfìsórí ẹ̀rọ. Ìtọ́sọ́nà MCP tún ṣàlàyé bí a ṣe ń lo Docker, JoomEngine Desktop àti àwọn ojúlé Joomla tó ti wà."
+     },
+     "zh-CN": {
+      "subtitle": "构建 Joomla 组件",
+      "description": "使用 JCB 构建并测试 Joomla 组件。在 Playground 中新建项目，或重新打开已保存的项目。你可以下载供后续编辑的完整站点 ZIP 压缩包，也可以获取组件安装包。MCP 指南还介绍了如何使用 Docker、JoomEngine Desktop 和已有的 Joomla 站点。"
+     },
+     "zh-HK": {
+      "subtitle": "建立 Joomla 組件",
+      "description": "使用 JCB 建立和測試 Joomla 組件。在 Playground 開展新項目，或重新開啟已儲存的項目。你可以下載完整網站的 ZIP 壓縮檔以便日後編輯，也可以取得組件安裝包。MCP 指南亦介紹如何使用 Docker、JoomEngine Desktop 和現有的 Joomla 網站。"
+     },
+     "zh-SG": {
+      "subtitle": "开发 Joomla 组件",
+      "description": "使用 JCB 开发和测试 Joomla 组件。在 Playground 中创建新项目，或重新打开已保存的项目。你可以下载整个网站的 ZIP 压缩文件，方便日后编辑，也可以获取组件安装包。MCP 指南也说明如何使用 Docker、JoomEngine Desktop 和现有的 Joomla 网站。"
+     },
+     "zh-TW": {
+      "subtitle": "建立 Joomla 元件",
+      "description": "使用 JCB 建立並測試 Joomla 元件。在 Playground 中開啟新專案，或重新開啟已儲存的專案。你可以下載完整網站的 ZIP 壓縮檔以便繼續編輯，也可以取得元件安裝套件。MCP 指南也說明如何使用 Docker、JoomEngine Desktop 和現有的 Joomla 網站。"
+     },
+     "zu-ZA": {
+      "subtitle": "Yakha izingxenye ze-Joomla",
+      "description": "Yakha futhi uhlole izingxenye ze-Joomla usebenzisa i-JCB. Qala ku-Playground noma uvule kabusha iphrojekthi elondoloziwe. Thola ifayela le-ZIP eliqukethe isayithi ongakwazi ukulihlela noma iphakheji yokufaka isofthiwe. Umhlahlandlela we-MCP uchaza nendlela yokusebenzisa i-Docker, i-JoomEngine Desktop namasayithi e-Joomla asevele ekhona."
+     }
+    }
+   }
+  }
+ },
+ "homepage": "https://playground.joomengine.org/",
+ "keywords": [
+  "joomla",
+  "jcb",
+  "joomengine",
+  "playground",
+  "mcp"
+ ],
+ "name": "joomengine",
+ "version": "0.4.2"
+}

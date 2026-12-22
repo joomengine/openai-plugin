@@ -1,0 +1,54 @@
+---
+name: packages
+description: "Create, extend, maintain and debug Joomla Component Builder package or blueprint repositories for components, modules and plugins. Use for JCB package JSON/index graphs, admin/site/custom views, concrete Fields, dynamic queries, layouts, templates, libraries, custom code, placeholders, raw assets and child configuration records; also use for Playground authoring, repository Push/export and compiled-consumer verification."
+---
+
+# Build JCB package blueprints
+
+For components, start with the [mandatory architecture policy](workflows/component-architecture.md) and [concept map](../architecture/concepts.md). Require row GUIDs and GUID relationships. Attach standard Admin Views to the component for its tables and combine their features for ordinary editing. Use Custom Admin Views for presentation, coordination or a specialised interaction. Show which requirement remains after combining standard features. Trace each actual write, including calls into Powers.
+
+Use the [latest JCB version policy](../standards/version-policy.md). Resolve the current production release for production-target work; source hashes in these references are research evidence, not runtime requirements.
+
+Read [scope and baseline](README.md) and the [operating contract](../AGENTS.md). Preserve local work, existing identities and component associations. Use the current project and consult the relevant model references.
+
+| Task | Load and execute |
+| --- | --- |
+| Turn user requirements into a complete extension | [Application workflow](../workflows/request-to-extension.md) |
+| Find reusable entities and adapt their graph safely | [Entity reuse](../standards/entity-reuse.md) |
+| Implement required application GUIDs, selectors and existing-data migration | [Identities](workflows/application-identities.md), [modal controls](workflows/modal-relationships.md), [migration](workflows/guid-migration.md) |
+| Configure dashboard shortcuts or build native frontend editing | [Dashboard and menus](models/component.md#choose-dashboard-shortcuts-by-work-frequency), [frontend create/edit](workflows/site-edit-view.md) |
+| Set up conditional fields, menu overrides or native admin actions | [Everyday authoring](workflows/admin-authoring-patterns.md) |
+| Enforce a field constraint on save | [Native Field validation](workflows/field-validation.md) |
+| Open a related record with Joomla’s edit task and return to the originating Admin View | [Return to origin](workflows/return-to-origin.md) |
+| Configure and verify frontend URLs | [Site Router](workflows/site-router.md) |
+| Version a component or generate its update feed and changelog | [Component Updates release authoring](workflows/extension-upgrade.md#author-releases-in-component-updates) |
+| Test an upgrade or maintain modules, plugins, routing and CLI | [Extension upgrade](workflows/extension-upgrade.md), [extension toolchain](workflows/extension-toolchain.md) |
+| Persist subform rows as independent entities | [Normalized subforms and child Admin Views](workflows/normalized-subforms.md) |
+| Load page data and nested collections through JCB | [Dynamic Get recipe](workflows/dynamic-get.md), [presentation models](models/presentation-and-queries.md) |
+| Add managed uploads, cropping and display | [Files and images](workflows/media-files.md) |
+| Pull a complete working feature from a reference blueprint | [Reference patterns](../examples/reference-patterns.md), [feature reuse](../standards/entity-reuse.md#reuse-a-complete-feature) |
+| Trace a GUI code field and write maintainable source | [Compiler tracing](workflows/debug.md#trace-a-gui-code-field), [authored code](../standards/authored-code.md) |
+| Select the correct package/schema/application import | [Import router](workflows/imports.md); [Extrusion](workflows/extrusion.md); [immediate](workflows/immediate-import.md), [translation](workflows/translation-import.md), [staged](workflows/staged-import.md) |
+| Generate API routes or activate a compiler prerequisite | [API selection](models/api-selection.md), [compiler plugins](workflows/compiler-plugins.md) |
+| Explain repository operations or publish source | [Operations](../standards/repository-operations.md), [publication preflight](workflows/publication-preflight.md) |
+| Create/reuse parameterized Custom Code | [Manual Custom Code](workflows/custom-code.md), [last-resort automation](workflows/custom-code-automation.md) |
+| Author translatable text and complete a filtered spreadsheet translation round trip | [Language strings](workflows/language-strings.md) |
+| Add custom PHP services, callers and class placement | [PHP customization](../super-powers/workflows/customize-extension.md) |
+| Discover a maintained core mirror or recover public source access | [Shared repository network](../standards/repository-network.md) |
+| Select the correct entity or nested setting | [Model router](models/README.md) and the matching field file in [contract inventory](model-contracts.json) |
+| Understand portable records, indexes and identities | [Serialization and graph contract](specification.md) |
+| Start an empty repository or author a coherent graph | [Repository creation](workflows/create-repository.md) and [complete examples](examples/README.md) |
+| Build through the JCB GUI and export | [Author in Playground](workflows/author-in-playground.md) |
+| Extend, repair or migrate existing source | [Workflow router](workflows/README.md) |
+| Import, refresh, compile and test the result | [Package acceptance](workflows/validate-and-integrate.md) |
+| Resolve corpus differences or source uncertainty | [Repositories](repositories.md) and [pinned sources](sources.md) |
+
+Load only the matching model guide and field reference. Read the [Field Types skill](../field-types/SKILL.md) when changing a catalogue definition; a concrete package Field is a different record. Read [Super Powers](../super-powers/SKILL.md) when maintaining a referenced reusable class and [Snippets](../snippets/SKILL.md) when changing copied-source patterns.
+
+Preserve these non-obvious constraints: the repository is a shared graph, not one component JSON; child records use parent keys; natural-key records and file/folder pointers do not follow the standalone UUID rule; database storage encoding is not the exported encoding; missing/null values need field-specific treatment. Declared dependencies alone do not establish complete Field Type, Power, asset or runtime availability.
+
+Only for a requested Push, select the named components in Joomla Components. JCB exports their linked definitions to its configured write branches. [Project Powers](workflows/publication-preflight.md) have their own approval and Push action.
+
+Validate the affected graph and use Playground for its actual consumers. Inspect persisted records and generated files, install the produced extension and exercise the requested behaviour. Correct the authoritative blueprint/source and regenerate after diagnostic edits. Return the changed identities, selected/shadowed provenance, actual checks, observed results and remaining gaps using [verification](verification.md); never equate a successful import or ZIP with runtime completion.
+
+Report gaps to the user. Use [external feedback](../testing/reporting-issues.md) only on explicit request.

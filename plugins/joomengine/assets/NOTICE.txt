@@ -1,0 +1,9 @@
+JoomEngine Playground artwork
+Copyright 2026 JoomEngine contributors.
+
+The full-color pearl rocket is JoomEngine project brand artwork. joomengine.png is a 512-pixel PNG of the Playground favicon. joomengine-composer.png is a 96-pixel PNG of the matching Playground interface icon. Both use the original colors, gradients and transparent background.
+
+https://github.com/joomengine/playground/blob/b8ca096071b8826e2d6bda68f5d2bf1f3ac014c5/src/brand/favicon.svg
+https://github.com/joomengine/playground/blob/b8ca096071b8826e2d6bda68f5d2bf1f3ac014c5/src/brand/rocket.svg
+https://github.com/joomengine/playground/blob/b8ca096071b8826e2d6bda68f5d2bf1f3ac014c5/src/brand/ROCKET-USAGE.md
+https://github.com/joomengine/playground/blob/b8ca096071b8826e2d6bda68f5d2bf1f3ac014c5/NOTICE

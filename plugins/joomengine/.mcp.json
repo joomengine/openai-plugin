@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "joomengine-guide": {
+      "type": "streamable-http",
+      "url": "https://mcp.joomengine.org/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}

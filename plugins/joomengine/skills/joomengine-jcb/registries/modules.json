@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "purpose": "Task routing and evidence status for JoomEngine JCB skills and operational modules; not a JCB runtime configuration.",
+  "modules": [
+    {
+      "id": "joomla-powers",
+      "path": "joomla-powers",
+      "entrypoint": "joomla-powers/README.md",
+      "skill_entrypoint": "joomla-powers/SKILL.md",
+      "status": "in-progress",
+      "scope": "Discover, reference, author and validate Joomla Power mappings from JPK identities to version-appropriate Joomla platform namespaces; distinct from custom Super Power class implementations.",
+      "source_baseline": "joomla-powers/sources.md",
+      "test_workflow": "joomla-powers/workflows/validate-and-integrate.md",
+      "verification": {
+        "static": "Source-derived contract and 13 offline mapping tests passed; see joomla-powers/sources.md for the executed checks and limits.",
+        "integration": "No candidate Joomla Power import, compilation or installed runtime result is claimed. Follow the model acceptance workflow."
+      }
+    },
+    {
+      "id": "super-powers",
+      "path": "super-powers",
+      "entrypoint": "super-powers/README.md",
+      "status": "documented",
+      "scope": "Create, extend, maintain, debug, and validate PHP Super Power repositories; excludes package entity serialization and Joomla Power repository formats.",
+      "source_baseline": "super-powers/sources.md",
+      "test_workflow": "super-powers/workflows/validate-and-integrate.md",
+      "verification": {
+        "static": "37 Power regression checks and 10 composed-service cases passed within the 201-check distribution run. A separate fresh-agent stock-availability repository passed its validator and 64 PHP assertions on PHP 8.3.6; see testing/scenarios/verification.md and super-powers/verification.md.",
+        "integration": "Official Regex import/reopened inspection passed. A separate GUI-authored PlacementProbe compiled to the expected Administrator class and returned 42 through an installed Demo dashboard on Joomla/JCB 6.2.0 with PHP selector 8.4. Site/library placement, DI, candidate repository refresh and documentation-fixture integration remain unrun; see testing/playground/power-placement-verification.md."
+      },
+      "skill_entrypoint": "super-powers/SKILL.md"
+    },
+    {
+      "id": "field-types",
+      "path": "field-types",
+      "entrypoint": "field-types/README.md",
+      "status": "documented",
+      "scope": "Create, extend, maintain, debug and validate Field Type catalogues, including Joomla source research, property/default evidence and intentional ordered overrides. Distinguishes Field Type metadata from concrete fields and runtime PHP implementations.",
+      "source_baseline": "field-types/sources.md",
+      "test_workflow": "field-types/workflows/validate-and-integrate.md",
+      "verification": {
+        "static": "Source review, current core 49-record validation, both complete fixtures, fresh-agent creation/override exercise, 22 independent negative probes and combined 75-regression check passed; see field-types/verification.md.",
+        "integration": "Playground is available as the default browser integration route. Field Type import/refresh, generated forms and consumer runtime checks have not been run; the shared Power smoke test does not validate this module."
+      },
+      "skill_entrypoint": "field-types/SKILL.md"
+    },
+    {
+      "id": "snippets",
+      "path": "snippets",
+      "entrypoint": "snippets/README.md",
+      "status": "documented",
+      "scope": "Create, extend, maintain, debug and validate current Snippet repositories, snippet classifications and ordered overrides. Covers copy-to-view behavior, frontend dependency evidence and recognition of legacy formats.",
+      "source_baseline": "snippets/sources.md",
+      "test_workflow": "snippets/workflows/integrate.md",
+      "verification": {
+        "static": "Source review, current core 353-snippet/40-type validation, complete fixture, fresh-agent creation/override exercise, 22 independent negative probes and combined 75-regression check passed; external libraries remain unverified; see snippets/verification.md.",
+        "integration": "Playground is available as the default browser integration route. Snippet import/refresh, editor insertion, compiled view and browser checks have not been run; the shared Power smoke test does not validate this module."
+      },
+      "skill_entrypoint": "snippets/SKILL.md"
+    },
+    {
+      "id": "packages",
+      "path": "packages",
+      "entrypoint": "packages/README.md",
+      "skill_entrypoint": "packages/SKILL.md",
+      "status": "documented",
+      "scope": "Author, maintain, debug and validate JCB package blueprint repositories for components, modules and plugins, including all source-supported package entities, nested settings, dependency graphs and raw assets.",
+      "source_baseline": "packages/sources.md",
+      "test_workflow": "packages/workflows/validate-and-integrate.md",
+      "verification": {
+        "static": "Pinned 41-contract inventory, all 83 source-file hashes, model routing, six skill entrypoints, deterministic regeneration, ShellCheck and combined 108 regressions passed. Hello World and the original fixture pass the bounded profile with external Field Types. Two larger catalogues hit the strict empty-child authoring gate; see packages/verification.md.",
+        "integration": "The earlier Hello World catalogue-loading attempt remains unresolved. A separate GUI-authored Notes component compiled, installed and passed administrator CRUD on Joomla/JCB 6.2.0 with deployment PHP 8.4.27; its ZIP was retained. Server-boundary probing was blocked, and source import/export, clean-instance reproduction and full scenarios remain unrun; see testing/scenarios/notes-admin-verification.md and packages/verification.md."
+      }
+    }
+  ]
+}

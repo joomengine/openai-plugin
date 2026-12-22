@@ -1,0 +1,68 @@
+name: Validate and release the plugin
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.manifest.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash scripts/package.sh
+      - name: Read the plugin version
+        id: manifest
+        run: echo "version=$(jq -er .version plugins/joomengine/plugin.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: joomengine-plugin
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: package
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.head_commit.message == format('Release JoomEngine {0}', needs.package.outputs.version))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: joomengine-plugin-release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: joomengine-plugin
+      - name: Publish the validated ZIP and tag this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          set -euo pipefail
+          zip="JoomEngine-$VERSION.zip"
+          sha256sum --check "$zip.sha256"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists. Leaving it intact."
+            exit 0
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$VERSION" --silent; then
+            echo "::error::Tag $VERSION exists without a release. Check its target first."
+            exit 1
+          fi
+          cat > notes.md <<NOTES
+          Install **$zip** from Assets below. In ChatGPT on the web, open **Plugins → Add ZIP file** and select the downloaded file. GitHub's source archives contain the entire marketplace.
+
+          For the workspace import, Codex commands and a first Joomla project, see the [quick start](https://github.com/$GH_REPO/blob/$VERSION/README.md).
+          NOTES
+          gh release create "$VERSION" "$zip" "$zip.sha256" --target "$GITHUB_SHA" \
+            --title "JoomEngine $VERSION" --notes-file notes.md

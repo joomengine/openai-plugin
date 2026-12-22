@@ -1,0 +1,20 @@
+{
+  "name": "joomengine",
+  "interface": {
+    "displayName": "JoomEngine"
+  },
+  "plugins": [
+    {
+      "name": "joomengine",
+      "source": {
+        "source": "local",
+        "path": "./plugins/joomengine"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

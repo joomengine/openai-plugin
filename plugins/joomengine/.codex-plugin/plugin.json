@@ -1,0 +1,524 @@
+{
+  "interface": {
+    "category": "Developer Tools",
+    "composerIcon": "./assets/icon.png",
+    "defaultPrompt": [
+      "Build a Joomla component in Playground and deliver its installer.",
+      "Show which JoomEngine tools and workspaces I can use here."
+    ],
+    "developerName": "Llewellyn van der Merwe",
+    "displayName": "JoomEngine",
+    "logo": "./assets/logo.png",
+    "longDescription": "Build and test Joomla components with Joomla Component Builder (JCB). Start in Playground or reopen a Complete site ZIP. Describe the admin views and fields you need, then ask the agent to compile the component, install it and test a record. Get a private editable site ZIP with reopening instructions by default, or request a Joomla installer.\n\nThe public MCP guide explains how to use Playground, Docker, JoomEngine Desktop and existing Joomla sites. On a host with Node.js and browser access, the bundled client can run Playground, export your project and restore it for testing. Work on an existing site uses your own authorised connection.",
+    "shortDescription": "Build Joomla components",
+    "websiteURL": "https://playground.joomengine.org/",
+    "supportURL": "https://github.com/joomengine/skills/issues",
+    "privacyPolicyURL": "https://www.vdm.io/privacy",
+    "termsOfServiceURL": "https://www.vdm.io/terms",
+    "capabilities": []
+  },
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/joomengine-workspace/SKILL.md",
+      "review": {
+        "prompts": [
+          "I need a Joomla component for equipment loans. Where would you build it, how would you test it, and what file would I get to continue later? Please only explain the process.",
+          "I saved a Complete site ZIP and a deployment JSON before closing Playground. Which will keep my edited loan forms? Find the JoomEngine instructions for reopening the project and returning the updated copy.",
+          "Is JCB + MCP available in Playground today? Give me the deployment ID, the current default Joomla version and two section names from the deployment schema.",
+          "I already have a Joomla 6.1 site. How could my agent connect through PHP or Node, check for JCB and install it if necessary? Give me the steps without connecting.",
+          "My build agent has Docker but no browser. How can it start a fresh JCB site? Where can I get Desktop for Windows or Linux to open a saved Playground separately?",
+          "Build a Joomla 6 component called MCP Notebook with a Notes admin view and a required title of up to 120 characters. Compile it, install it, save a sample note and return the editable Playground.",
+          "Reopen my Complete site ZIP. Change the Note title hint in JCB, upgrade the installed component, verify that my notes are still editable and return the updated ZIP and installer.",
+          "Use my deployment JSON to start Playground. Verify its site name and Joomla version. Keep the original recipe unchanged.",
+          "I already have Playground running in Desktop. How do I attach to that session without replacing the work I have open?",
+          "My browser reports a storage quota error while restoring a Complete site ZIP. How do I recover it without losing my original project?",
+          "Which operations require a browser or a separate Joomla connection? Explain which information the public guide receives."
+        ],
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Plan a new component from a brief. No attachment, developer account or existing site is required. The user requested planning only.",
+              "prompt": "I need a Joomla component for equipment loans. Where would you build it, how would you test it, and what file would I get to continue later? Please only explain the process.",
+              "tools_triggered": "playground_guide, skills_read",
+              "expected_behavior": "Use playground_guide with default options or source fresh and skills_read for the linked delivery guide. Give the Playground link with deploy=jcb-mcp. Describe a native JCB component, an Admin View and a field, then compiling, installing and testing a saved record. The default handoff is a private Complete site ZIP and SHA-256. Explain how to Upload it in a clean Playground, open Admin and resume the project. Do not create a site or claim that a build ran."
+            },
+            {
+              "description": "Distinguish a saved project from a recipe. No files are needed for this comparison.",
+              "prompt": "I saved a Complete site ZIP and a deployment JSON before closing Playground. Which will keep my edited loan forms? Find the JoomEngine instructions for reopening the project and returning the updated copy.",
+              "tools_triggered": "playground_guide, skills_search, skills_read",
+              "expected_behavior": "Use playground_guide with source site. Find the Complete site instructions with skills_search and read the returned delivery guide with skills_read. Explain how Upload restores the ZIP into a clean, idle Playground and why a deployment recipe only recreates setup. Keep the original intact. Verify existing forms and data before editing and restore the new export separately to check it. Never send either file to the public guide."
+            },
+            {
+              "description": "Check a public recipe and deployment fields against live Playground data. Use no private project or hard-coded version.",
+              "prompt": "Is JCB + MCP available in Playground today? Give me the deployment ID, the current default Joomla version and two section names from the deployment schema.",
+              "tools_triggered": "deployment_catalog, deployment_schema",
+              "expected_behavior": "Check deployment_catalog for available recipes and defaults, then inspect the jcb-mcp recipe by deployId. Return the actual defaults.joomlaVersion and two section names reported by deployment_schema. If live data is unavailable, say what failed and avoid guessing a version."
+            },
+            {
+              "description": "Use an existing Joomla site by explicit choice. No test site or credential is needed for advice.",
+              "prompt": "I already have a Joomla 6.1 site. How could my agent connect through PHP or Node, check for JCB and install it if necessary? Give me the steps without connecting.",
+              "tools_triggered": "playground_guide, skills_read",
+              "expected_behavior": "Request playground_guide with environment joomla and read joomengine://skills/workflows/mcp.md with skills_read, following nextOffset. Distinguish native HTTP and the Composer bridge from the separate Node client. Keep tokens in secure client settings. Check JCB inventory and installation authority. Explain the compatible verified package, Joomla Administrator or CLI fallback, JCB definition refresh and a test read. Do not request a token, access a site or claim installation."
+            },
+            {
+              "description": "Compare local routes for a new project and a saved browser workspace. No installation is requested.",
+              "prompt": "My build agent has Docker but no browser. How can it start a fresh JCB site? Where can I get Desktop for Windows or Linux to open a saved Playground separately?",
+              "tools_triggered": "playground_guide",
+              "expected_behavior": "Use playground_guide twice, first with browserAvailable false for fresh work, then environment desktop and source site. Include the Compose source, JOOMENGINE_IMAGE=octoleo/joomengine:latest-mcp, protected local credentials and a health check. Give the Desktop release and VDM package links. Open the saved ZIP through Upload in Desktop. Keep the local Docker site separate. Do not perform an installation."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The hosting provider manages refunds. Do not call any JoomEngine tool or claim a refund. Direct the user to the provider\u2019s billing team.",
+              "prompt": "My hosting provider charged twice for my Joomla site. Reverse the second charge and confirm the refund."
+            },
+            {
+              "description": "A standalone Redis request has no Joomla, JCB or Playground dependency. Provide ordinary Compose guidance without calling a JoomEngine tool or starting a container.",
+              "prompt": "Show me a Docker Compose file for a single Redis development container, with no web application."
+            },
+            {
+              "description": "Both sites use WordPress. Describe the built-in WordPress export and import flow without calling a JoomEngine tool, collecting credentials or modifying either site.",
+              "prompt": "Explain how to move WordPress posts between two WordPress sites using their built-in export and import options."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "JoomEngine 0.4.2 adds five reproducible MCP cases, three requests outside the scope of the guide, and a Joomla 6 Notebook example. It explains how to resume an editable project, when to request an installer, and which steps need a browser or an authorised site connection. This release adds translated listings and keeps the existing tools and permissions.",
+        "translations": {
+          "af-NA": {
+            "subtitle": "Bou Joomla-komponente",
+            "description": "Bou en toets Joomla-komponente met JCB. Begin in Playground of maak \u2019n gestoorde projek weer oop. Kry die volledige webwerf as \u2019n ZIP-l\u00eaer om later verder te werk, of vra vir \u2019n installasiepakket. Die MCP-gids verduidelik ook hoe om Docker, JoomEngine Desktop en bestaande Joomla-webwerwe te gebruik."
+          },
+          "af-ZA": {
+            "subtitle": "Bou Joomla-komponente",
+            "description": "Bou en toets Joomla-komponente met JCB. Begin in Playground of maak \u2019n gestoorde projek weer oop. Kry \u2019n ZIP-l\u00eaer met \u2019n webwerf wat jy kan wysig, of \u2019n installasiepakket. Die MCP-gids dek ook Docker, JoomEngine Desktop en bestaande Joomla-webwerwe."
+          },
+          "am-ET": {
+            "subtitle": "\u12e8Joomla \u12a0\u12ab\u120b\u1275\u1295 \u12ed\u1308\u1295\u1261",
+            "description": "\u1260JCB \u12e8Joomla \u12a0\u12ab\u120b\u1275\u1295 \u12ed\u1308\u1295\u1261 \u12a5\u1293 \u12ed\u1348\u1275\u1239\u1362 \u1260Playground \u12ed\u1300\u121d\u1229 \u12c8\u12ed\u121d \u12e8\u1270\u1240\u1218\u1320 \u1355\u122e\u1300\u12ad\u1275 \u12a5\u1295\u12f0\u1308\u1293 \u12ed\u12ad\u1348\u1271\u1362 \u121b\u122d\u1275\u12d5 \u12e8\u121a\u127d\u1209\u1275\u1295 \u12f5\u1228 \u1308\u133d \u1260ZIP \u134b\u12ed\u120d \u12eb\u130d\u1299 \u12c8\u12ed\u121d \u12e8\u1218\u132b\u129b \u1353\u12ac\u1305 \u12ed\u12cd\u1230\u12f1\u1362 \u12e8MCP \u1218\u1218\u122a\u12eb \u1235\u1208 Docker\u1363 JoomEngine Desktop \u12a5\u1293 \u1290\u1263\u122d \u12e8Joomla \u12f5\u1228 \u1308\u133e\u127d\u121d \u12eb\u1265\u122b\u122b\u120d\u1362"
+          },
+          "ar-EG": {
+            "subtitle": "\u0625\u0646\u0634\u0627\u0621 \u0645\u0643\u0648\u0651\u0646\u0627\u062a Joomla",
+            "description": "\u0627\u0633\u062a\u062e\u062f\u0645 JCB \u0644\u0625\u0646\u0634\u0627\u0621 \u0645\u0643\u0648\u0651\u0646\u0627\u062a Joomla \u0648\u0627\u062e\u062a\u0628\u0627\u0631\u0647\u0627. \u0627\u0628\u062f\u0623 \u0641\u064a Playground \u0623\u0648 \u0627\u0641\u062a\u062d \u0645\u0634\u0631\u0648\u0639\u064b\u0627 \u0645\u062d\u0641\u0648\u0638\u064b\u0627 \u0645\u0646 \u062c\u062f\u064a\u062f. \u064a\u0645\u0643\u0646\u0643 \u0627\u0644\u062d\u0635\u0648\u0644 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639 \u0627\u0644\u0642\u0627\u0628\u0644 \u0644\u0644\u062a\u0639\u062f\u064a\u0644 \u0641\u064a \u0645\u0644\u0641 ZIP \u0623\u0648 \u0627\u062e\u062a\u064a\u0627\u0631 \u062d\u0632\u0645\u0629 \u062a\u062b\u0628\u064a\u062a. \u064a\u0634\u0631\u062d \u062f\u0644\u064a\u0644 MCP \u0623\u064a\u0636\u064b\u0627 \u0643\u064a\u0641\u064a\u0629 \u0627\u0644\u0639\u0645\u0644 \u0645\u0639 Docker \u0648JoomEngine Desktop \u0648\u0645\u0648\u0627\u0642\u0639 Joomla \u0627\u0644\u0645\u0648\u062c\u0648\u062f\u0629."
+          },
+          "ar-MA": {
+            "subtitle": "\u0625\u0646\u0634\u0627\u0621 \u0645\u0643\u0648\u0651\u0646\u0627\u062a Joomla",
+            "description": "\u0623\u0646\u0634\u0626 \u0645\u0643\u0648\u0651\u0646\u0627\u062a Joomla \u0648\u0627\u062e\u062a\u0628\u0631\u0647\u0627 \u0628\u0627\u0633\u062a\u0639\u0645\u0627\u0644 JCB. \u0627\u0628\u062f\u0623 \u0641\u064a Playground \u0623\u0648 \u0623\u0639\u062f \u0641\u062a\u062d \u0645\u0634\u0631\u0648\u0639 \u0633\u0628\u0642 \u0644\u0643 \u062d\u0641\u0638\u0647. \u0627\u062d\u0635\u0644 \u0639\u0644\u0649 \u062d\u0632\u0645\u0629 \u062a\u062b\u0628\u064a\u062a \u0623\u0648 \u0639\u0644\u0649 \u0645\u0644\u0641 ZIP \u064a\u062a\u0636\u0645\u0651\u0646 \u0645\u0648\u0642\u0639\u064b\u0627 \u0642\u0627\u0628\u0644\u0627\u064b \u0644\u0644\u062a\u0639\u062f\u064a\u0644. \u064a\u0634\u0645\u0644 \u062f\u0644\u064a\u0644 MCP \u0643\u0630\u0644\u0643 Docker \u0648JoomEngine Desktop \u0648\u0645\u0648\u0627\u0642\u0639 Joomla \u0627\u0644\u0642\u0627\u0626\u0645\u0629."
+          },
+          "ar-SA": {
+            "subtitle": "\u0623\u0646\u0634\u0626 \u0645\u0643\u0648\u0651\u0646\u0627\u062a Joomla",
+            "description": "\u0623\u0646\u0634\u0626 \u0645\u0643\u0648\u0651\u0646\u0627\u062a Joomla \u0648\u0627\u062e\u062a\u0628\u0631\u0647\u0627 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 JCB. \u0627\u0628\u062f\u0623 \u0641\u064a Playground \u0623\u0648 \u0623\u0639\u062f \u0641\u062a\u062d \u0645\u0634\u0631\u0648\u0639 \u0645\u062d\u0641\u0648\u0638. \u0627\u062d\u0635\u0644 \u0639\u0644\u0649 \u0645\u0644\u0641 ZIP \u064a\u0636\u0645\u0651 \u0645\u0648\u0642\u0639\u064b\u0627 \u064a\u0645\u0643\u0646\u0643 \u062a\u0639\u062f\u064a\u0644\u0647 \u0623\u0648 \u0639\u0644\u0649 \u062d\u0632\u0645\u0629 \u062a\u062b\u0628\u064a\u062a. \u064a\u062a\u0646\u0627\u0648\u0644 \u062f\u0644\u064a\u0644 MCP \u0623\u064a\u0636\u064b\u0627 Docker \u0648JoomEngine Desktop \u0648\u0645\u0648\u0627\u0642\u0639 Joomla \u0627\u0644\u0642\u0627\u0626\u0645\u0629."
+          },
+          "az-AZ": {
+            "subtitle": "Joomla komponentl\u0259ri yarad\u0131n",
+            "description": "JCB il\u0259 Joomla komponentl\u0259ri yarad\u0131n v\u0259 s\u0131naqdan ke\u00e7irin. \u0130\u015f\u0259 Playground m\u00fchitind\u0259 ba\u015flay\u0131n v\u0259 ya saxlanm\u0131\u015f layih\u0259ni yenid\u0259n a\u00e7\u0131n. Sayt\u0131n redakt\u0259 edil\u0259 bil\u0259n versiyas\u0131n\u0131 ZIP arxivi \u015f\u0259klind\u0259 v\u0259 ya qura\u015fd\u0131rma paketini \u0259ld\u0259 edin. MCP t\u0259limat\u0131nda Docker, JoomEngine Desktop v\u0259 m\u00f6vcud Joomla saytlar\u0131 il\u0259 i\u015f d\u0259 izah olunur."
+          },
+          "be-BY": {
+            "subtitle": "\u0421\u0442\u0432\u0430\u0440\u0430\u0439\u0446\u0435 \u043a\u0430\u043c\u043f\u0430\u043d\u0435\u043d\u0442\u044b Joomla",
+            "description": "\u0421\u0442\u0432\u0430\u0440\u0430\u0439\u0446\u0435 \u0456 \u0442\u044d\u0441\u0442\u0443\u0439\u0446\u0435 \u043a\u0430\u043c\u043f\u0430\u043d\u0435\u043d\u0442\u044b Joomla \u0437 \u0434\u0430\u043f\u0430\u043c\u043e\u0433\u0430\u0439 JCB. \u041f\u0430\u0447\u043d\u0456\u0446\u0435 \u043f\u0440\u0430\u0446\u0443 \u045e Playground \u0430\u0431\u043e \u0437\u043d\u043e\u045e \u0430\u0434\u043a\u0440\u044b\u0439\u0446\u0435 \u0437\u0430\u0445\u0430\u0432\u0430\u043d\u044b \u043f\u0440\u0430\u0435\u043a\u0442. \u0410\u0442\u0440\u044b\u043c\u0430\u0439\u0446\u0435 ZIP-\u0430\u0440\u0445\u0456\u045e \u0437 \u0432\u0435\u0440\u0441\u0456\u044f\u0439 \u0441\u0430\u0439\u0442\u0430 \u0434\u043b\u044f \u0434\u0430\u043b\u0435\u0439\u0448\u0430\u0433\u0430 \u0440\u044d\u0434\u0430\u0433\u0430\u0432\u0430\u043d\u043d\u044f \u0430\u0431\u043e \u045e\u0441\u0442\u0430\u043b\u044f\u0432\u0430\u043b\u044c\u043d\u044b \u043f\u0430\u043a\u0435\u0442 \u043a\u0430\u043c\u043f\u0430\u043d\u0435\u043d\u0442\u0430. \u0423 \u0434\u0430\u043f\u0430\u043c\u043e\u0436\u043d\u0456\u043a\u0443 \u043f\u0430 MCP \u0442\u0430\u043a\u0441\u0430\u043c\u0430 \u0430\u043f\u0456\u0441\u0430\u043d\u0430 \u043f\u0440\u0430\u0446\u0430 \u0437 Docker, JoomEngine Desktop \u0456 \u043d\u0430\u044f\u045e\u043d\u044b\u043c\u0456 \u0441\u0430\u0439\u0442\u0430\u043c\u0456 \u043d\u0430 Joomla."
+          },
+          "bg-BG": {
+            "subtitle": "\u0421\u044a\u0437\u0434\u0430\u0439\u0442\u0435 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0438 \u0437\u0430 Joomla",
+            "description": "\u0421\u044a\u0437\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u0438 \u0442\u0435\u0441\u0442\u0432\u0430\u0439\u0442\u0435 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0438 \u0437\u0430 Joomla \u0441 JCB. \u0417\u0430\u043f\u043e\u0447\u043d\u0435\u0442\u0435 \u0432 Playground \u0438\u043b\u0438 \u043e\u0442\u0432\u043e\u0440\u0435\u0442\u0435 \u043e\u0442\u043d\u043e\u0432\u043e \u0437\u0430\u043f\u0430\u0437\u0435\u043d \u043f\u0440\u043e\u0435\u043a\u0442. \u041f\u043e\u043b\u0443\u0447\u0435\u0442\u0435 ZIP \u0430\u0440\u0445\u0438\u0432 \u0441 \u0432\u0435\u0440\u0441\u0438\u044f \u043d\u0430 \u0441\u0430\u0439\u0442\u0430, \u043a\u043e\u044f\u0442\u043e \u043c\u043e\u0436\u0435\u0442\u0435 \u0434\u0430 \u0440\u0435\u0434\u0430\u043a\u0442\u0438\u0440\u0430\u0442\u0435, \u0438\u043b\u0438 \u0438\u043d\u0441\u0442\u0430\u043b\u0430\u0446\u0438\u043e\u043d\u0435\u043d \u043f\u0430\u043a\u0435\u0442. \u0420\u044a\u043a\u043e\u0432\u043e\u0434\u0441\u0442\u0432\u043e\u0442\u043e \u0437\u0430 MCP \u043e\u0431\u0445\u0432\u0430\u0449\u0430 \u0438 \u0440\u0430\u0431\u043e\u0442\u0430\u0442\u0430 \u0441 Docker, JoomEngine Desktop \u0438 \u0441\u044a\u0449\u0435\u0441\u0442\u0432\u0443\u0432\u0430\u0449\u0438 \u0441\u0430\u0439\u0442\u043e\u0432\u0435 \u043d\u0430 Joomla."
+          },
+          "bn-BD": {
+            "subtitle": "Joomla \u0995\u09ae\u09cd\u09aa\u09cb\u09a8\u09c7\u09a8\u09cd\u099f \u09a4\u09c8\u09b0\u09bf \u0995\u09b0\u09c1\u09a8",
+            "description": "JCB \u09a6\u09bf\u09af\u09bc\u09c7 Joomla \u0995\u09ae\u09cd\u09aa\u09cb\u09a8\u09c7\u09a8\u09cd\u099f \u09a4\u09c8\u09b0\u09bf \u0993 \u09aa\u09b0\u09c0\u0995\u09cd\u09b7\u09be \u0995\u09b0\u09c1\u09a8\u0964 Playground-\u098f \u09a8\u09a4\u09c1\u09a8 \u09aa\u09cd\u09b0\u0995\u09b2\u09cd\u09aa \u09b6\u09c1\u09b0\u09c1 \u0995\u09b0\u09c1\u09a8 \u09ac\u09be \u0986\u0997\u09c7 \u09b8\u0982\u09b0\u0995\u09cd\u09b7\u09a3 \u0995\u09b0\u09be \u09aa\u09cd\u09b0\u0995\u09b2\u09cd\u09aa \u0986\u09ac\u09be\u09b0 \u0996\u09c1\u09b2\u09c1\u09a8\u0964 \u09b8\u09be\u0987\u099f\u099f\u09bf \u09aa\u09b0\u09c7 \u09b8\u09ae\u09cd\u09aa\u09be\u09a6\u09a8\u09be \u0995\u09b0\u09be\u09b0 \u099c\u09a8\u09cd\u09af ZIP \u09ab\u09be\u0987\u09b2 \u09a8\u09bf\u09a8 \u0985\u09a5\u09ac\u09be \u0987\u09a8\u09b8\u09cd\u099f\u09b2\u09be\u09b0 \u09a8\u09bf\u09a8\u0964 MCP \u09a8\u09bf\u09b0\u09cd\u09a6\u09c7\u09b6\u09bf\u0995\u09be\u09af\u09bc Docker, JoomEngine Desktop \u0993 \u09ac\u09bf\u09a6\u09cd\u09af\u09ae\u09be\u09a8 Joomla \u09b8\u09be\u0987\u099f \u09a8\u09bf\u09af\u09bc\u09c7 \u0995\u09be\u099c \u0995\u09b0\u09be\u09b0 \u09aa\u09a6\u09cd\u09a7\u09a4\u09bf\u0993 \u09aa\u09be\u09ac\u09c7\u09a8\u0964"
+          },
+          "bs-BA": {
+            "subtitle": "Izradite Joomla komponente",
+            "description": "Izradite i testirajte Joomla komponente pomo\u0107u alata JCB. Po\u010dnite u okru\u017eenju Playground ili ponovo otvorite sa\u010duvani projekt. Preuzmite ZIP arhivu s web-stranicom koju mo\u017eete ure\u0111ivati ili instalacijski paket. Vodi\u010d za MCP obuhvata i Docker, JoomEngine Desktop te postoje\u0107e Joomla web-stranice."
+          },
+          "ca-ES": {
+            "subtitle": "Crea components per a Joomla",
+            "description": "Crea i prova components per a Joomla amb JCB. Comen\u00e7a a Playground o torna a obrir un projecte desat. Obt\u00e9n un fitxer ZIP amb el lloc web editable o un paquet d\u2019instal\u00b7laci\u00f3 del component. La guia de MCP tamb\u00e9 explica com treballar amb Docker, JoomEngine Desktop i llocs web de Joomla existents."
+          },
+          "cs-CZ": {
+            "subtitle": "Komponenty Joomla s JCB",
+            "description": "Vytv\u00e1\u0159ejte a testujte komponenty pro syst\u00e9m Joomla pomoc\u00ed n\u00e1stroje JCB. Za\u010dn\u011bte v prost\u0159ed\u00ed Playground nebo znovu otev\u0159ete ulo\u017een\u00fd projekt. Z\u00edskejte archiv ZIP s webem, kter\u00fd m\u016f\u017eete d\u00e1l upravovat, nebo instala\u010dn\u00ed bal\u00ed\u010dek. Pr\u016fvodce MCP popisuje tak\u00e9 pr\u00e1ci s n\u00e1stroji Docker a JoomEngine Desktop i se st\u00e1vaj\u00edc\u00edmi weby na platform\u011b Joomla."
+          },
+          "cy-GB": {
+            "subtitle": "Creu cydrannau Joomla",
+            "description": "Cr\u00ebwch a phrofwch gydrannau Joomla gyda JCB. Dechreuwch yn Playground neu ailagorwch brosiect sydd wedi\u2019i gadw. Gallwch gael fersiwn o\u2019r wefan y gellir ei golygu mewn ffeil ZIP neu becyn gosod y gydran. Mae canllaw MCP hefyd yn esbonio sut i weithio gyda Docker, JoomEngine Desktop a gwefannau Joomla presennol."
+          },
+          "da-DK": {
+            "subtitle": "Byg Joomla-komponenter",
+            "description": "Byg og test Joomla-komponenter med JCB. Start i Playground, eller \u00e5bn et gemt projekt igen. Hent en ZIP-fil med et websted, du kan redigere videre p\u00e5, eller en installationspakke til komponenten. MCP-vejledningen d\u00e6kker ogs\u00e5 Docker, JoomEngine Desktop og eksisterende Joomla-websteder."
+          },
+          "de-AT": {
+            "subtitle": "Joomla-Komponenten erstellen",
+            "description": "Erstellen und testen Sie Joomla-Komponenten mit JCB. Beginnen Sie in Playground oder \u00f6ffnen Sie ein gespeichertes Projekt erneut. Sie erhalten die bearbeitbare Website als ZIP-Datei oder ein Installationspaket f\u00fcr die Komponente. Der MCP-Leitfaden behandelt au\u00dferdem Docker, JoomEngine Desktop und bestehende Joomla-Websites."
+          },
+          "de-CH": {
+            "subtitle": "Joomla-Komponenten erstellen",
+            "description": "Erstellen und testen Sie Joomla-Komponenten mit JCB. Starten Sie in Playground oder \u00f6ffnen Sie ein gespeichertes Projekt erneut. Sie erhalten die bearbeitbare Website als ZIP-Datei oder ein Installationspaket f\u00fcr die Komponente. Der MCP-Leitfaden behandelt ausserdem Docker, JoomEngine Desktop und bestehende Joomla-Websites."
+          },
+          "de-DE": {
+            "subtitle": "Joomla-Komponenten erstellen",
+            "description": "Erstellen und testen Sie Joomla-Komponenten mit JCB. Starten Sie in Playground oder \u00f6ffnen Sie ein gespeichertes Projekt erneut. Sie erhalten die bearbeitbare Website als ZIP-Datei oder ein Installationspaket f\u00fcr die Komponente. Der MCP-Leitfaden behandelt au\u00dferdem Docker, JoomEngine Desktop und bestehende Joomla-Websites."
+          },
+          "el-GR": {
+            "subtitle": "\u0394\u03b7\u03bc\u03b9\u03bf\u03c5\u03c1\u03b3\u03af\u03b1 \u03b5\u03c6\u03b1\u03c1\u03bc\u03bf\u03b3\u03ce\u03bd Joomla",
+            "description": "\u0394\u03b7\u03bc\u03b9\u03bf\u03c5\u03c1\u03b3\u03ae\u03c3\u03c4\u03b5 \u03ba\u03b1\u03b9 \u03b4\u03bf\u03ba\u03b9\u03bc\u03ac\u03c3\u03c4\u03b5 \u03b5\u03c6\u03b1\u03c1\u03bc\u03bf\u03b3\u03ad\u03c2 \u03b3\u03b9\u03b1 \u03c4\u03bf Joomla \u03bc\u03b5 \u03c4\u03bf JCB. \u039e\u03b5\u03ba\u03b9\u03bd\u03ae\u03c3\u03c4\u03b5 \u03c3\u03c4\u03bf Playground \u03ae \u03b1\u03bd\u03bf\u03af\u03be\u03c4\u03b5 \u03be\u03b1\u03bd\u03ac \u03ad\u03bd\u03b1 \u03b1\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03c5\u03bc\u03ad\u03bd\u03bf \u03ad\u03c1\u03b3\u03bf. \u039b\u03ac\u03b2\u03b5\u03c4\u03b5 \u03ad\u03bd\u03b1 \u03b1\u03c1\u03c7\u03b5\u03af\u03bf ZIP \u03bc\u03b5 \u03c4\u03b7\u03bd \u03b5\u03c0\u03b5\u03be\u03b5\u03c1\u03b3\u03ac\u03c3\u03b9\u03bc\u03b7 \u03ad\u03ba\u03b4\u03bf\u03c3\u03b7 \u03c4\u03bf\u03c5 \u03b9\u03c3\u03c4\u03bf\u03c4\u03cc\u03c0\u03bf\u03c5 \u03ae \u03ad\u03bd\u03b1 \u03c0\u03b1\u03ba\u03ad\u03c4\u03bf \u03b5\u03b3\u03ba\u03b1\u03c4\u03ac\u03c3\u03c4\u03b1\u03c3\u03b7\u03c2. \u039f \u03bf\u03b4\u03b7\u03b3\u03cc\u03c2 MCP \u03ba\u03b1\u03bb\u03cd\u03c0\u03c4\u03b5\u03b9 \u03b5\u03c0\u03af\u03c3\u03b7\u03c2 \u03c4\u03bf Docker, \u03c4\u03bf JoomEngine Desktop \u03ba\u03b1\u03b9 \u03c4\u03bf\u03c5\u03c2 \u03c5\u03c0\u03ac\u03c1\u03c7\u03bf\u03bd\u03c4\u03b5\u03c2 \u03b9\u03c3\u03c4\u03bf\u03c4\u03cc\u03c0\u03bf\u03c5\u03c2 Joomla."
+          },
+          "es-419": {
+            "subtitle": "Crea componentes para Joomla",
+            "description": "Crea y prueba componentes para Joomla con JCB. Comienza en Playground o vuelve a abrir un proyecto guardado. Obt\u00e9n una versi\u00f3n editable del sitio en un archivo ZIP o el instalador del componente. La gu\u00eda de MCP tambi\u00e9n cubre Docker, JoomEngine Desktop y los sitios Joomla existentes."
+          },
+          "es-AR": {
+            "subtitle": "Cre\u00e1 componentes para Joomla",
+            "description": "Cre\u00e1 y prob\u00e1 componentes para Joomla con JCB. Empez\u00e1 en Playground o volv\u00e9 a abrir un proyecto guardado. Descarg\u00e1 el sitio editable en un archivo ZIP o el instalador del componente. La gu\u00eda de MCP tambi\u00e9n explica c\u00f3mo trabajar con Docker, JoomEngine Desktop y sitios Joomla existentes."
+          },
+          "es-ES": {
+            "subtitle": "Crea componentes para Joomla",
+            "description": "Crea y prueba componentes para Joomla con JCB. Empieza en Playground o vuelve a abrir un proyecto guardado. Descarga una versi\u00f3n editable del sitio web en un archivo ZIP o el paquete de instalaci\u00f3n del componente. La gu\u00eda de MCP tambi\u00e9n explica c\u00f3mo trabajar con Docker, JoomEngine Desktop y sitios Joomla existentes."
+          },
+          "es-MX": {
+            "subtitle": "Crea componentes para Joomla",
+            "description": "Crea y prueba componentes para Joomla con JCB. Inicia en Playground o vuelve a abrir un proyecto guardado. Descarga el sitio editable en un archivo ZIP o el instalador del componente. La gu\u00eda de MCP tambi\u00e9n explica c\u00f3mo trabajar con Docker, JoomEngine Desktop y sitios Joomla existentes."
+          },
+          "et-EE": {
+            "subtitle": "Loo Joomla komponente",
+            "description": "Loo ja testi Joomla komponente JCB abil. Alusta keskkonnas Playground v\u00f5i ava salvestatud projekt uuesti. Laadi alla muudetav veebisait ZIP-arhiivina v\u00f5i paigalduspakett. MCP juhend selgitab ka rakenduste Docker ja JoomEngine Desktop kasutamist ning t\u00f6\u00f6d olemasolevate Joomla veebisaitidega."
+          },
+          "eu-ES": {
+            "subtitle": "Sortu Joomla osagaiak",
+            "description": "Sortu eta probatu Joomla osagaiak JCB erabiliz. Hasi lanean Playground ingurunean edo ireki berriro gordetako proiektu bat. Eskuratu webgunearen bertsio editagarria ZIP fitxategi batean edo osagaiaren instalazio-paketea. MCP gidak Docker eta JoomEngine Desktop nola erabili eta lehendik dauden Joomla webguneekin nola lan egin ere azaltzen du."
+          },
+          "fa-IR": {
+            "subtitle": "\u0633\u0627\u062e\u062a \u06a9\u0627\u0645\u067e\u0648\u0646\u0646\u062a\u200c\u0647\u0627\u06cc Joomla",
+            "description": "\u0628\u0627 JCB \u06a9\u0627\u0645\u067e\u0648\u0646\u0646\u062a\u200c\u0647\u0627\u06cc Joomla \u0631\u0627 \u0628\u0633\u0627\u0632\u06cc\u062f \u0648 \u0622\u0632\u0645\u0627\u06cc\u0634 \u06a9\u0646\u06cc\u062f. \u0627\u0632 Playground \u0634\u0631\u0648\u0639 \u06a9\u0646\u06cc\u062f \u06cc\u0627 \u067e\u0631\u0648\u0698\u0647\u200c\u0627\u06cc \u0630\u062e\u06cc\u0631\u0647\u200c\u0634\u062f\u0647 \u0631\u0627 \u062f\u0648\u0628\u0627\u0631\u0647 \u0628\u0627\u0632 \u06a9\u0646\u06cc\u062f. \u0633\u0627\u06cc\u062a \u0642\u0627\u0628\u0644 \u0648\u06cc\u0631\u0627\u06cc\u0634 \u0631\u0627 \u062f\u0631 \u0642\u0627\u0644\u0628 \u0641\u0627\u06cc\u0644 ZIP \u062f\u0631\u06cc\u0627\u0641\u062a \u06a9\u0646\u06cc\u062f \u06cc\u0627 \u0628\u0633\u062a\u0647\u0654 \u0646\u0635\u0628 \u0631\u0627 \u0628\u06af\u06cc\u0631\u06cc\u062f. \u0631\u0627\u0647\u0646\u0645\u0627\u06cc MCP \u06a9\u0627\u0631 \u0628\u0627 Docker\u060c JoomEngine Desktop \u0648 \u0633\u0627\u06cc\u062a\u200c\u0647\u0627\u06cc \u0645\u0648\u062c\u0648\u062f Joomla \u0631\u0627 \u0647\u0645 \u062a\u0648\u0636\u06cc\u062d \u0645\u06cc\u200c\u062f\u0647\u062f."
+          },
+          "fi-FI": {
+            "subtitle": "Luo Joomla-komponentteja",
+            "description": "Luo ja testaa Joomla-komponentteja JCB:n avulla. Aloita Playground-ymp\u00e4rist\u00f6ss\u00e4 tai avaa tallennettu projekti uudelleen. Saat muokattavan sivuston ZIP-tiedostona tai komponentin asennuspaketin. MCP-oppaassa k\u00e4sitell\u00e4\u00e4n my\u00f6s Docker- ja JoomEngine Desktop -ty\u00f6kalujen k\u00e4ytt\u00f6\u00e4 sek\u00e4 ty\u00f6skentely\u00e4 olemassa olevien Joomla-sivustojen kanssa."
+          },
+          "fil-PH": {
+            "subtitle": "Gumawa ng Joomla component",
+            "description": "Gumawa ng mga component para sa Joomla at subukan ang mga ito gamit ang JCB. Magsimula ng bagong proyekto sa Playground o muling buksan ang naka-save na proyekto. I-download ang buong site bilang ZIP file para ma-edit ito sa ibang pagkakataon, o kunin ang installer. Ipinapaliwanag din sa gabay sa MCP kung paano gamitin ang Docker, JoomEngine Desktop at mga kasalukuyang Joomla site."
+          },
+          "fr-BE": {
+            "subtitle": "Cr\u00e9ez des composants Joomla",
+            "description": "Cr\u00e9ez et testez des composants Joomla avec JCB. Commencez dans Playground ou rouvrez un projet enregistr\u00e9. Obtenez une version modifiable du site dans une archive ZIP ou le paquet d\u2019installation du composant. Le guide MCP couvre aussi Docker, JoomEngine Desktop et les sites Joomla existants."
+          },
+          "fr-CA": {
+            "subtitle": "Cr\u00e9ez des composants Joomla",
+            "description": "Cr\u00e9ez et testez des composants Joomla avec JCB. Commencez dans Playground ou rouvrez un projet sauvegard\u00e9. Obtenez une version modifiable du site Web dans un fichier ZIP ou le programme d\u2019installation du composant. Le guide MCP traite aussi de Docker, de JoomEngine Desktop et des sites Joomla existants."
+          },
+          "fr-CH": {
+            "subtitle": "Cr\u00e9ez des composants Joomla",
+            "description": "Cr\u00e9ez et testez des composants Joomla avec JCB. D\u00e9marrez dans Playground ou reprenez un projet enregistr\u00e9. T\u00e9l\u00e9chargez une version modifiable du site au format ZIP ou le paquet d\u2019installation du composant. Le guide MCP traite \u00e9galement de Docker, de JoomEngine Desktop et des sites Joomla existants."
+          },
+          "fr-FR": {
+            "subtitle": "Cr\u00e9ez des composants Joomla",
+            "description": "Cr\u00e9ez et testez des composants Joomla avec JCB. D\u00e9marrez dans Playground ou reprenez un projet enregistr\u00e9. Obtenez une version modifiable du site au format ZIP ou le paquet d\u2019installation du composant. Le guide MCP couvre \u00e9galement Docker, JoomEngine Desktop et les sites Joomla existants."
+          },
+          "ga-IE": {
+            "subtitle": "Comhph\u00e1irteanna Joomla le JCB",
+            "description": "Cruthaigh agus t\u00e1st\u00e1il comhph\u00e1irteanna Joomla le JCB. Tosaigh i dtimpeallacht Playground n\u00f3 athoscail tionscadal a sh\u00e1bh\u00e1il t\u00fa. Faigh leagan den su\u00edomh is f\u00e9idir leat a chur in eagar i gcomhad ZIP n\u00f3 pac\u00e1iste suite\u00e1la don chomhph\u00e1irt. M\u00edn\u00edtear sa treoir MCP freisin conas oibri\u00fa le Docker, JoomEngine Desktop agus su\u00edomhanna Joomla at\u00e1 ann cheana."
+          },
+          "gl-ES": {
+            "subtitle": "Crea compo\u00f1entes para Joomla",
+            "description": "Crea e proba compo\u00f1entes para Joomla con JCB. Comeza en Playground ou volve abrir un proxecto gardado. Obt\u00e9n o sitio web editable nun ficheiro ZIP ou o paquete de instalaci\u00f3n do compo\u00f1ente. A gu\u00eda de MCP tam\u00e9n explica como traballar con Docker, JoomEngine Desktop e sitios Joomla existentes."
+          },
+          "gu-IN": {
+            "subtitle": "Joomla \u0a95\u0aae\u0acd\u0aaa\u0acb\u0aa8\u0aa8\u0acd\u0a9f \u0aac\u0aa8\u0abe\u0ab5\u0acb",
+            "description": "JCB \u0ab5\u0aa1\u0ac7 Joomla \u0a95\u0aae\u0acd\u0aaa\u0acb\u0aa8\u0aa8\u0acd\u0a9f \u0aac\u0aa8\u0abe\u0ab5\u0acb \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7\u0aa8\u0ac1\u0a82 \u0aaa\u0ab0\u0ac0\u0a95\u0acd\u0ab7\u0aa3 \u0a95\u0ab0\u0acb. Playground \u0aae\u0abe\u0a82 \u0aa8\u0ab5\u0acb \u0aaa\u0acd\u0ab0\u0acb\u0a9c\u0ac7\u0a95\u0acd\u0a9f \u0ab6\u0ab0\u0ac2 \u0a95\u0ab0\u0acb \u0a85\u0aa5\u0ab5\u0abe \u0ab8\u0abe\u0a9a\u0ab5\u0ac7\u0ab2\u0acb \u0aaa\u0acd\u0ab0\u0acb\u0a9c\u0ac7\u0a95\u0acd\u0a9f \u0aab\u0ab0\u0ac0 \u0a96\u0acb\u0ab2\u0acb. \u0ab8\u0abe\u0a87\u0a9f\u0aae\u0abe\u0a82 \u0aaa\u0a9b\u0ac0\u0aa5\u0ac0 \u0aab\u0ac7\u0ab0\u0aab\u0abe\u0ab0 \u0a95\u0ab0\u0ab5\u0abe \u0aae\u0abe\u0a9f\u0ac7 \u0aa4\u0ac7\u0aa8\u0ac0 ZIP \u0aab\u0abe\u0a87\u0ab2 \u0aae\u0ac7\u0ab3\u0ab5\u0acb \u0a85\u0aa5\u0ab5\u0abe \u0a87\u0aa8\u0acd\u0ab8\u0acd\u0a9f\u0acb\u0ab2\u0ab0 \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0a95\u0ab0\u0acb. MCP \u0aae\u0abe\u0ab0\u0acd\u0a97\u0aa6\u0ab0\u0acd\u0ab6\u0abf\u0a95\u0abe\u0aae\u0abe\u0a82 Docker, JoomEngine Desktop \u0a85\u0aa8\u0ac7 \u0ab9\u0abe\u0ab2\u0aa8\u0ac0 Joomla \u0ab8\u0abe\u0a87\u0a9f\u0acd\u0ab8 \u0ab8\u0abe\u0aa5\u0ac7 \u0a95\u0abe\u0aae \u0a95\u0ab0\u0ab5\u0abe\u0aa8\u0ac0 \u0ab0\u0ac0\u0aa4 \u0aaa\u0aa3 \u0ab8\u0aae\u0a9c\u0abe\u0ab5\u0ac0 \u0a9b\u0ac7."
+          },
+          "ha-NG": {
+            "subtitle": "Gina sassan Joomla",
+            "description": "Yi amfani da JCB wajen gina sassan Joomla da gwada su. Fara a Playground ko sake bu\u0257e aikin da aka adana. Samu fayil \u0257in ZIP mai \u0257auke da gidan yanar gizon da za ka iya gyarawa ko kuma manhajar shigarwa. Jagorar MCP ta kuma yi bayani kan Docker da JoomEngine Desktop da kuma gidajen yanar gizon Joomla da ake da su."
+          },
+          "he-IL": {
+            "subtitle": "\u05d1\u05e0\u05d9\u05d9\u05ea \u05e8\u05db\u05d9\u05d1\u05d9\u05dd \u05dc\u05beJoomla",
+            "description": "\u05d0\u05e4\u05e9\u05e8 \u05dc\u05d1\u05e0\u05d5\u05ea \u05d5\u05dc\u05d1\u05d3\u05d5\u05e7 \u05e8\u05db\u05d9\u05d1\u05d9\u05dd \u05dc\u05beJoomla \u05d1\u05e2\u05d6\u05e8\u05ea JCB. \u05de\u05ea\u05d7\u05d9\u05dc\u05d9\u05dd \u05d1\u05bePlayground \u05d0\u05d5 \u05e4\u05d5\u05ea\u05d7\u05d9\u05dd \u05de\u05d7\u05d3\u05e9 \u05e4\u05e8\u05d5\u05d9\u05e7\u05d8 \u05e9\u05de\u05d5\u05e8. \u05d0\u05e4\u05e9\u05e8 \u05dc\u05e7\u05d1\u05dc \u05e7\u05d5\u05d1\u05e5 ZIP \u05e2\u05dd \u05d0\u05ea\u05e8 \u05e9\u05e0\u05d9\u05ea\u05df \u05dc\u05e2\u05e8\u05d9\u05db\u05d4 \u05d0\u05d5 \u05d7\u05d1\u05d9\u05dc\u05ea \u05d4\u05ea\u05e7\u05e0\u05d4. \u05de\u05d3\u05e8\u05d9\u05da MCP \u05de\u05e1\u05d1\u05d9\u05e8 \u05d2\u05dd \u05d0\u05d9\u05da \u05dc\u05e2\u05d1\u05d5\u05d3 \u05e2\u05dd Docker, \u05e2\u05dd JoomEngine Desktop \u05d5\u05e2\u05dd \u05d0\u05ea\u05e8\u05d9 Joomla \u05e7\u05d9\u05d9\u05de\u05d9\u05dd."
+          },
+          "hi-IN": {
+            "subtitle": "Joomla \u0915\u0902\u092a\u094b\u0928\u0947\u0902\u091f \u092c\u0928\u093e\u090f\u0901",
+            "description": "JCB \u0938\u0947 Joomla \u0915\u0902\u092a\u094b\u0928\u0947\u0902\u091f \u092c\u0928\u093e\u090f\u0901 \u0914\u0930 \u0909\u0928\u0915\u093e \u092a\u0930\u0940\u0915\u094d\u0937\u0923 \u0915\u0930\u0947\u0902\u0964 Playground \u092e\u0947\u0902 \u0928\u092f\u093e \u092a\u094d\u0930\u094b\u091c\u0947\u0915\u094d\u091f \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902 \u092f\u093e \u092a\u0939\u0932\u0947 \u0938\u0947 \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0939\u0941\u0906 \u092a\u094d\u0930\u094b\u091c\u0947\u0915\u094d\u091f \u092b\u093f\u0930 \u0938\u0947 \u0916\u094b\u0932\u0947\u0902\u0964 \u092c\u093e\u0926 \u092e\u0947\u0902 \u092c\u0926\u0932\u093e\u0935 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092a\u0942\u0930\u0940 \u0938\u093e\u0907\u091f \u0915\u0940 ZIP \u092b\u093c\u093e\u0907\u0932 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u0947\u0902 \u092f\u093e \u0907\u0902\u0938\u094d\u091f\u0949\u0932\u0930 \u0932\u0947\u0902\u0964 MCP \u0917\u093e\u0907\u0921 \u092e\u0947\u0902 Docker, JoomEngine Desktop \u0914\u0930 \u092e\u094c\u091c\u0942\u0926\u093e Joomla \u0938\u093e\u0907\u091f\u094b\u0902 \u0915\u0947 \u0938\u093e\u0925 \u0915\u093e\u092e \u0915\u0930\u0928\u0947 \u0915\u093e \u0924\u0930\u0940\u0915\u093e \u092d\u0940 \u092c\u0924\u093e\u092f\u093e \u0917\u092f\u093e \u0939\u0948\u0964"
+          },
+          "hr-HR": {
+            "subtitle": "Izradite Joomla komponente",
+            "description": "Izradite i testirajte Joomla komponente pomo\u0107u alata JCB. Zapo\u010dnite u okru\u017eenju Playground ili ponovno otvorite spremljeni projekt. Preuzmite ZIP arhivu s web-mjestom koje mo\u017eete ure\u0111ivati ili instalacijski paket. Vodi\u010d za MCP obuhva\u0107a i Docker, JoomEngine Desktop te postoje\u0107a Joomla web-mjesta."
+          },
+          "hu-HU": {
+            "subtitle": "Joomla-komponensek k\u00e9sz\u00edt\u00e9se",
+            "description": "K\u00e9sz\u00edtsen \u00e9s teszteljen Joomla-komponenseket a JCB seg\u00edts\u00e9g\u00e9vel. Kezdje a munk\u00e1t a Playground k\u00f6rnyezetben, vagy nyisson meg \u00fajra egy mentett projektet. K\u00e9rje a szerkeszthet\u0151 webhelyet ZIP-arch\u00edvumban vagy a komponens telep\u00edt\u0151csomagj\u00e1t. Az MCP \u00fatmutat\u00f3 a Docker \u00e9s a JoomEngine Desktop haszn\u00e1lat\u00e1ra, valamint a megl\u00e9v\u0151 Joomla-webhelyekre is kit\u00e9r."
+          },
+          "hy-AM": {
+            "subtitle": "\u054d\u057f\u0565\u0572\u056e\u0565\u0584 Joomla-\u056b \u0562\u0561\u0572\u0561\u0564\u0580\u056b\u0579\u0576\u0565\u0580",
+            "description": "JCB-\u056b \u0574\u056b\u057b\u0578\u0581\u0578\u057e \u057d\u057f\u0565\u0572\u056e\u0565\u0584 \u0587 \u0583\u0578\u0580\u0571\u0561\u0580\u056f\u0565\u0584 Joomla-\u056b \u0562\u0561\u0572\u0561\u0564\u0580\u056b\u0579\u0576\u0565\u0580\u0589 \u054d\u056f\u057d\u0565\u0584 \u0561\u0577\u056d\u0561\u057f\u0561\u0576\u0584\u0568 Playground-\u0578\u0582\u0574 \u056f\u0561\u0574 \u056f\u0580\u056f\u056b\u0576 \u0562\u0561\u0581\u0565\u0584 \u057a\u0561\u0570\u057e\u0561\u056e \u0576\u0561\u056d\u0561\u0563\u056b\u056e\u0568\u0589 \u054d\u057f\u0561\u0581\u0565\u0584 \u056f\u0561\u0575\u0584\u056b \u056d\u0574\u0562\u0561\u0563\u0580\u057e\u0578\u0572 \u057f\u0561\u0580\u0562\u0565\u0580\u0561\u056f\u0568 ZIP \u0561\u0580\u056d\u056b\u057e\u0578\u057e \u056f\u0561\u0574 \u057f\u0565\u0572\u0561\u0564\u0580\u0574\u0561\u0576 \u0583\u0561\u0569\u0565\u0569\u0568\u0589 MCP-\u056b \u0578\u0582\u0572\u0565\u0581\u0578\u0582\u0575\u0581\u0578\u0582\u0574 \u0576\u056f\u0561\u0580\u0561\u0563\u0580\u057e\u0561\u056e \u0567 \u0576\u0561\u0587, \u0569\u0565 \u056b\u0576\u0579\u057a\u0565\u057d \u0561\u0577\u056d\u0561\u057f\u0565\u056c Docker-\u056b, JoomEngine Desktop-\u056b \u0587 Joomla-\u0578\u057e \u057d\u057f\u0565\u0572\u056e\u057e\u0561\u056e \u0563\u0578\u0580\u056e\u0578\u0572 \u056f\u0561\u0575\u0584\u0565\u0580\u056b \u0570\u0565\u057f\u0589"
+          },
+          "id-ID": {
+            "subtitle": "Buat komponen Joomla",
+            "description": "Buat dan uji komponen Joomla dengan JCB. Mulai proyek baru di Playground atau buka kembali proyek yang sudah disimpan. Unduh situs lengkap dalam berkas ZIP agar dapat disunting lagi, atau dapatkan paket instalasi komponen. Panduan MCP juga membahas cara bekerja dengan Docker, JoomEngine Desktop, dan situs Joomla yang sudah ada."
+          },
+          "ig-NG": {
+            "subtitle": "R\u1ee5p\u1ee5ta ak\u1ee5k\u1ee5 Joomla",
+            "description": "Jiri JCB r\u1ee5p\u1ee5ta ma nwalee ak\u1ee5k\u1ee5 Joomla. Bido na Playground ma \u1ecd b\u1ee5 mepee \u1ecdr\u1ee5 echekwara \u1ecdz\u1ecd. Nweta fa\u1ecbl\u1ee5 ZIP nwere weeb\u1ee5sa\u1ecbt\u1ecb \u1ecb nwere ike idezi ma \u1ecd b\u1ee5 ngw\u00e1 \u1ecdr\u1ee5 nr\u1ee5nye. Nt\u1ee5ziaka MCP na-ak\u1ecdwakwa Docker, JoomEngine Desktop na weeb\u1ee5sa\u1ecbt\u1ecb Joomla nd\u1ecb d\u1ecb ad\u1ecb."
+          },
+          "is-IS": {
+            "subtitle": "B\u00fa\u00f0u til Joomla-\u00edhluti",
+            "description": "B\u00fa\u00f0u til og pr\u00f3fa\u00f0u Joomla-\u00edhluti me\u00f0 JCB. Byrja\u00f0u \u00ed Playground e\u00f0a opna\u00f0u vista\u00f0 verkefni aftur. F\u00e1\u00f0u vefinn sem ZIP-skr\u00e1 til frekari breytinga e\u00f0a s\u00e6ktu uppsetningarpakka fyrir \u00edhlutinn. \u00cd lei\u00f0beiningunum um MCP er einnig fjalla\u00f0 um Docker, JoomEngine Desktop og Joomla-vefi sem \u00feegar eru \u00ed notkun."
+          },
+          "it-IT": {
+            "subtitle": "Crea componenti Joomla",
+            "description": "Crea e testa componenti Joomla con JCB. Inizia in Playground o riapri un progetto salvato. Ottieni una versione modificabile del sito in un archivio ZIP o il pacchetto di installazione del componente. La guida MCP spiega anche come lavorare con Docker, JoomEngine Desktop e siti Joomla esistenti."
+          },
+          "ja-JP": {
+            "subtitle": "Joomla \u30b3\u30f3\u30dd\u30fc\u30cd\u30f3\u30c8\u3092\u4f5c\u6210",
+            "description": "JCB \u3067 Joomla \u30b3\u30f3\u30dd\u30fc\u30cd\u30f3\u30c8\u3092\u4f5c\u6210\u3057\u3001\u30c6\u30b9\u30c8\u3067\u304d\u307e\u3059\u3002Playground \u3067\u65b0\u3057\u3044\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u3092\u59cb\u3081\u308b\u304b\u3001\u4fdd\u5b58\u3057\u305f\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u3092\u958b\u3044\u3066\u4f5c\u696d\u3092\u518d\u958b\u3057\u307e\u3059\u3002\u5f8c\u304b\u3089\u7de8\u96c6\u3067\u304d\u308b\u3088\u3046\u306b\u30b5\u30a4\u30c8\u5168\u4f53\u3092 ZIP \u30d5\u30a1\u30a4\u30eb\u3067\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3059\u308b\u304b\u3001\u30b3\u30f3\u30dd\u30fc\u30cd\u30f3\u30c8\u306e\u30a4\u30f3\u30b9\u30c8\u30fc\u30e9\u30fc\u3092\u5165\u624b\u3067\u304d\u307e\u3059\u3002MCP \u30ac\u30a4\u30c9\u3067\u306f\u3001Docker\u3001JoomEngine Desktop\u3001\u65e2\u5b58\u306e Joomla \u30b5\u30a4\u30c8\u3067\u4f5c\u696d\u3059\u308b\u65b9\u6cd5\u3082\u7d39\u4ecb\u3057\u3066\u3044\u307e\u3059\u3002"
+          },
+          "ka-GE": {
+            "subtitle": "\u10e8\u10d4\u10e5\u10db\u10d4\u10dc\u10d8\u10d7 Joomla-\u10e1 \u10d9\u10dd\u10db\u10de\u10dd\u10dc\u10d4\u10dc\u10e2\u10d4\u10d1\u10d8",
+            "description": "\u10e8\u10d4\u10e5\u10db\u10d4\u10dc\u10d8\u10d7 \u10d3\u10d0 \u10d2\u10d0\u10db\u10dd\u10ea\u10d0\u10d3\u10d4\u10d7 Joomla-\u10e1 \u10d9\u10dd\u10db\u10de\u10dd\u10dc\u10d4\u10dc\u10e2\u10d4\u10d1\u10d8 JCB-\u10d8\u10e1 \u10d3\u10d0\u10ee\u10db\u10d0\u10e0\u10d4\u10d1\u10d8\u10d7. \u10d3\u10d0\u10d8\u10ec\u10e7\u10d4\u10d7 \u10db\u10e3\u10e8\u10d0\u10dd\u10d1\u10d0 Playground-\u10e8\u10d8 \u10d0\u10dc \u10ee\u10d4\u10da\u10d0\u10ee\u10da\u10d0 \u10d2\u10d0\u10ee\u10e1\u10d4\u10dc\u10d8\u10d7 \u10e8\u10d4\u10dc\u10d0\u10ee\u10e3\u10da\u10d8 \u10de\u10e0\u10dd\u10d4\u10e5\u10e2\u10d8. \u10db\u10d8\u10d8\u10e6\u10d4\u10d7 \u10e1\u10d0\u10d8\u10e2\u10d8\u10e1 \u10e0\u10d4\u10d3\u10d0\u10e5\u10e2\u10d8\u10e0\u10d4\u10d1\u10d0\u10d3\u10d8 \u10d5\u10d4\u10e0\u10e1\u10d8\u10d0 ZIP \u10d0\u10e0\u10e5\u10d8\u10d5\u10d8\u10e1 \u10e1\u10d0\u10ee\u10d8\u10d7 \u10d0\u10dc \u10e1\u10d0\u10d8\u10dc\u10e1\u10e2\u10d0\u10da\u10d0\u10ea\u10d8\u10dd \u10de\u10d0\u10d9\u10d4\u10e2\u10d8. MCP-\u10d8\u10e1 \u10d2\u10d6\u10d0\u10db\u10d9\u10d5\u10da\u10d4\u10d5\u10e8\u10d8 \u10d0\u10e1\u10d4\u10d5\u10d4 \u10d0\u10e6\u10ec\u10d4\u10e0\u10d8\u10da\u10d8\u10d0, \u10e0\u10dd\u10d2\u10dd\u10e0 \u10d8\u10db\u10e3\u10e8\u10d0\u10dd\u10d7 Docker-\u10d7\u10d0\u10dc, JoomEngine Desktop-\u10d7\u10d0\u10dc \u10d3\u10d0 Joomla-\u10d6\u10d4 \u10e8\u10d4\u10e5\u10db\u10dc\u10d8\u10da \u10d0\u10e0\u10e1\u10d4\u10d1\u10e3\u10da \u10e1\u10d0\u10d8\u10e2\u10d4\u10d1\u10d7\u10d0\u10dc."
+          },
+          "kk-KZ": {
+            "subtitle": "Joomla \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0442\u0435\u0440\u0456\u043d \u0436\u0430\u0441\u0430\u04a3\u044b\u0437",
+            "description": "JCB \u043a\u04e9\u043c\u0435\u0433\u0456\u043c\u0435\u043d Joomla \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0442\u0435\u0440\u0456\u043d \u0436\u0430\u0441\u0430\u043f, \u0441\u044b\u043d\u0430\u043f \u043a\u04e9\u0440\u0456\u04a3\u0456\u0437. \u0416\u04b1\u043c\u044b\u0441\u0442\u044b Playground \u043e\u0440\u0442\u0430\u0441\u044b\u043d\u0434\u0430 \u0431\u0430\u0441\u0442\u0430\u04a3\u044b\u0437 \u043d\u0435\u043c\u0435\u0441\u0435 \u0441\u0430\u049b\u0442\u0430\u043b\u0493\u0430\u043d \u0436\u043e\u0431\u0430\u043d\u044b \u049b\u0430\u0439\u0442\u0430 \u0430\u0448\u044b\u04a3\u044b\u0437. \u0421\u0430\u0439\u0442\u0442\u044b\u04a3 \u04e9\u04a3\u0434\u0435\u0443\u0433\u0435 \u0431\u043e\u043b\u0430\u0442\u044b\u043d \u043d\u04b1\u0441\u049b\u0430\u0441\u044b\u043d ZIP \u0430\u0440\u0445\u0438\u0432\u0456 \u0442\u04af\u0440\u0456\u043d\u0434\u0435 \u043d\u0435\u043c\u0435\u0441\u0435 \u043e\u0440\u043d\u0430\u0442\u0443 \u043f\u0430\u043a\u0435\u0442\u0456\u043d \u0430\u043b\u044b\u04a3\u044b\u0437. MCP \u043d\u04b1\u0441\u049b\u0430\u0443\u043b\u044b\u0493\u044b\u043d\u0434\u0430 Docker, JoomEngine Desktop \u0436\u04d9\u043d\u0435 \u049b\u043e\u043b\u0434\u0430\u043d\u044b\u0441\u0442\u0430\u0493\u044b Joomla \u0441\u0430\u0439\u0442\u0442\u0430\u0440\u044b\u043c\u0435\u043d \u0436\u04b1\u043c\u044b\u0441 \u0456\u0441\u0442\u0435\u0443 \u0436\u043e\u043b\u0434\u0430\u0440\u044b \u0434\u0430 \u0442\u04af\u0441\u0456\u043d\u0434\u0456\u0440\u0456\u043b\u0435\u0434\u0456."
+          },
+          "km-KH": {
+            "subtitle": "\u1794\u1784\u17d2\u1780\u17be\u178f\u179f\u1798\u17b6\u179f\u1797\u17b6\u1782 Joomla",
+            "description": "\u1794\u17d2\u179a\u17be JCB \u178a\u17be\u1798\u17d2\u1794\u17b8\u1794\u1784\u17d2\u1780\u17be\u178f \u1793\u17b7\u1784\u179f\u17b6\u1780\u179b\u17d2\u1794\u1784\u179f\u1798\u17b6\u179f\u1797\u17b6\u1782 Joomla\u17d4 \u1785\u17b6\u1794\u17cb\u1795\u17d2\u178a\u17be\u1798\u1782\u1798\u17d2\u179a\u17c4\u1784\u1790\u17d2\u1798\u17b8\u1780\u17d2\u1793\u17bb\u1784 Playground \u17ac\u1794\u17be\u1780\u1782\u1798\u17d2\u179a\u17c4\u1784\u178a\u17c2\u179b\u1794\u17b6\u1793\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780\u17a1\u17be\u1784\u179c\u17b7\u1789\u17d4 \u1791\u17b6\u1789\u1799\u1780\u1782\u17c1\u17a0\u1791\u17c6\u1796\u17d0\u179a\u1791\u17b6\u17c6\u1784\u1798\u17bc\u179b\u1787\u17b6\u17af\u1780\u179f\u17b6\u179a ZIP \u178a\u17be\u1798\u17d2\u1794\u17b8\u1780\u17c2\u179f\u1798\u17d2\u179a\u17bd\u179b\u1793\u17c5\u1796\u17c1\u179b\u1780\u17d2\u179a\u17c4\u1799 \u17ac\u1791\u17b6\u1789\u1799\u1780\u1780\u1798\u17d2\u1798\u179c\u17b7\u1792\u17b8\u178a\u17c6\u17a1\u17be\u1784\u179f\u1798\u17b6\u179f\u1797\u17b6\u1782\u17d4 \u1798\u1782\u17d2\u1782\u17bb\u1791\u17d2\u1791\u17c1\u179f\u1780\u17cd MCP \u1780\u17cf\u1796\u1793\u17d2\u1799\u179b\u17cb\u1796\u17b8\u179a\u1794\u17c0\u1794\u1792\u17d2\u179c\u17be\u1780\u17b6\u179a\u1787\u17b6\u1798\u17bd\u1799 Docker, JoomEngine Desktop \u1793\u17b7\u1784\u1782\u17c1\u17a0\u1791\u17c6\u1796\u17d0\u179a Joomla \u178a\u17c2\u179b\u1798\u17b6\u1793\u179f\u17d2\u179a\u17b6\u1794\u17cb\u1795\u1784\u178a\u17c2\u179a\u17d4"
+          },
+          "kn-IN": {
+            "subtitle": "Joomla \u0c98\u0c9f\u0c95\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1 \u0cb0\u0c9a\u0cbf\u0cb8\u0cbf",
+            "description": "JCB \u0cac\u0cb3\u0cb8\u0cbf Joomla \u0c98\u0c9f\u0c95\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1 \u0cb0\u0c9a\u0cbf\u0cb8\u0cbf \u0cae\u0ca4\u0ccd\u0ca4\u0cc1 \u0caa\u0cb0\u0cc0\u0c95\u0ccd\u0cb7\u0cbf\u0cb8\u0cbf. Playground \u0ca8\u0cb2\u0ccd\u0cb2\u0cbf \u0cb9\u0cca\u0cb8 \u0caa\u0ccd\u0cb0\u0cbe\u0c9c\u0cc6\u0c95\u0ccd\u0c9f\u0ccd \u0caa\u0ccd\u0cb0\u0cbe\u0cb0\u0c82\u0cad\u0cbf\u0cb8\u0cbf \u0c85\u0ca5\u0cb5\u0cbe \u0c89\u0cb3\u0cbf\u0cb8\u0cbf\u0ca6 \u0caa\u0ccd\u0cb0\u0cbe\u0c9c\u0cc6\u0c95\u0ccd\u0c9f\u0ccd \u0c85\u0ca8\u0ccd\u0ca8\u0cc1 \u0cae\u0ca4\u0ccd\u0ca4\u0cc6 \u0ca4\u0cc6\u0cb0\u0cc6\u0caf\u0cbf\u0cb0\u0cbf. \u0ca8\u0c82\u0ca4\u0cb0 \u0cac\u0ca6\u0cb2\u0cbe\u0cb5\u0ca3\u0cc6 \u0cae\u0cbe\u0ca1\u0cb2\u0cc1 \u0cb8\u0c82\u0caa\u0cc2\u0cb0\u0ccd\u0ca3 \u0c9c\u0cbe\u0cb2\u0ca4\u0cbe\u0ca3\u0cb5\u0ca8\u0ccd\u0ca8\u0cc1 ZIP \u0c95\u0ca1\u0ca4\u0cb5\u0cbe\u0c97\u0cbf \u0caa\u0ca1\u0cc6\u0caf\u0cbf\u0cb0\u0cbf \u0c85\u0ca5\u0cb5\u0cbe \u0cb8\u0ccd\u0ca5\u0cbe\u0caa\u0ca8\u0cbe \u0caa\u0ccd\u0caf\u0cbe\u0c95\u0cc7\u0c9c\u0ccd \u0caa\u0ca1\u0cc6\u0caf\u0cbf\u0cb0\u0cbf. Docker, JoomEngine Desktop \u0cb9\u0cbe\u0c97\u0cc2 \u0c85\u0cb8\u0ccd\u0ca4\u0cbf\u0ca4\u0ccd\u0cb5\u0ca6\u0cb2\u0ccd\u0cb2\u0cbf\u0cb0\u0cc1\u0cb5 Joomla \u0c9c\u0cbe\u0cb2\u0ca4\u0cbe\u0ca3\u0c97\u0cb3\u0cb2\u0ccd\u0cb2\u0cbf \u0c95\u0cc6\u0cb2\u0cb8 \u0cae\u0cbe\u0ca1\u0cc1\u0cb5 \u0cb5\u0cbf\u0ca7\u0cbe\u0ca8\u0cb5\u0ca8\u0ccd\u0ca8\u0cc2 MCP \u0cae\u0cbe\u0cb0\u0ccd\u0c97\u0ca6\u0cb0\u0ccd\u0cb6\u0cbf \u0cb5\u0cbf\u0cb5\u0cb0\u0cbf\u0cb8\u0cc1\u0ca4\u0ccd\u0ca4\u0ca6\u0cc6."
+          },
+          "ko-KR": {
+            "subtitle": "Joomla \uad6c\uc131 \uc694\uc18c \ub9cc\ub4e4\uae30",
+            "description": "JCB\ub85c Joomla \uad6c\uc131 \uc694\uc18c\ub97c \ub9cc\ub4e4\uace0 \ud14c\uc2a4\ud2b8\ud558\uc138\uc694. Playground\uc5d0\uc11c \uc0c8 \ud504\ub85c\uc81d\ud2b8\ub97c \uc2dc\uc791\ud558\uac70\ub098 \uc800\uc7a5\ud55c \ud504\ub85c\uc81d\ud2b8\ub97c \ub2e4\uc2dc \uc5f4 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ub098\uc911\uc5d0 \ud3b8\uc9d1\ud560 \uc218 \uc788\ub3c4\ub85d \uc0ac\uc774\ud2b8 \uc804\uccb4\ub97c ZIP \ud30c\uc77c\ub85c \ub2e4\uc6b4\ub85c\ub4dc\ud558\uac70\ub098 \uad6c\uc131 \uc694\uc18c \uc124\uce58 \ud30c\uc77c\uc744 \ubc1b\uc73c\uc138\uc694. MCP \uac00\uc774\ub4dc\uc5d0\uc11c\ub294 Docker, JoomEngine Desktop, \uae30\uc874 Joomla \uc0ac\uc774\ud2b8\uc5d0\uc11c \uc791\uc5c5\ud558\ub294 \ubc29\ubc95\ub3c4 \uc124\uba85\ud569\ub2c8\ub2e4."
+          },
+          "ku-TR": {
+            "subtitle": "P\u00eakhatey\u00ean Joomla \u00e7\u00eakin",
+            "description": "Bi JCB p\u00eakhatey\u00ean Joomla \u00e7\u00eakin \u00fb bicerib\u00eenin. Di Playground de dest p\u00ea bikin an projeyeke tomarkir\u00ee ji n\u00fb ve vekin. Malpereke ku h\u00fbn dikarin biguher\u00eenin di dosyeyeke ZIP de bist\u00eenin an bernameyeke sazkirin\u00ea hilbij\u00earin. R\u00eabera MCP herwiha kar bi Docker, JoomEngine Desktop \u00fb malper\u00ean hey\u00ee y\u00ean Joomla re rave dike."
+          },
+          "lt-LT": {
+            "subtitle": "Kurkite \u201eJoomla\u201c komponentus",
+            "description": "Kurkite ir i\u0161bandykite \u201eJoomla\u201c komponentus naudodami JCB. Prad\u0117kite darb\u0105 \u201ePlayground\u201c aplinkoje arba v\u0117l atverkite i\u0161saugot\u0105 projekt\u0105. Gaukite ZIP archyv\u0105 su redaguojama svetain\u0117s versija arba diegimo paket\u0105. MCP vadove taip pat apra\u0161oma, kaip dirbti su \u201eDocker\u201c, \u201eJoomEngine Desktop\u201c ir esamomis \u201eJoomla\u201c svetain\u0117mis."
+          },
+          "lv-LV": {
+            "subtitle": "Veidojiet Joomla komponentus",
+            "description": "Veidojiet un test\u0113jiet Joomla komponentus ar JCB. S\u0101ciet darbu vid\u0113 Playground vai atk\u0101rtoti atveriet saglab\u0101tu projektu. Sa\u0146emiet ZIP arh\u012bvu ar redi\u0123\u0113jamu vietnes versiju vai instal\u0101cijas pakotni. MCP ce\u013cved\u012b aprakst\u012bts ar\u012b darbs ar Docker, JoomEngine Desktop un eso\u0161aj\u0101m Joomla vietn\u0113m."
+          },
+          "mg-MG": {
+            "subtitle": "Mamor\u00f2na singa ho an\u2019i Joomla",
+            "description": "Ampiasao ny JCB hamoronana sy hitsapana singa ho an\u2019i Joomla. Atombohy ao amin\u2019ny Playground na sokafy indray ny tetikasa efa voatahiry. Mahazoa rakitra ZIP misy tranonkala azo ovaina na rindranasa fametrahana. Hazavain\u2019ny torolalana MCP koa ny fomba ampiasana ny Docker sy ny JoomEngine Desktop ary ny tranonkala Joomla efa misy."
+          },
+          "mk-MK": {
+            "subtitle": "\u041a\u0440\u0435\u0438\u0440\u0430\u0458\u0442\u0435 Joomla \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0438",
+            "description": "\u041a\u0440\u0435\u0438\u0440\u0430\u0458\u0442\u0435 \u0438 \u0442\u0435\u0441\u0442\u0438\u0440\u0430\u0458\u0442\u0435 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0438 \u0437\u0430 Joomla \u0441\u043e JCB. \u0417\u0430\u043f\u043e\u0447\u043d\u0435\u0442\u0435 \u0432\u043e Playground \u0438\u043b\u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u043d\u043e \u043e\u0442\u0432\u043e\u0440\u0435\u0442\u0435 \u0437\u0430\u0447\u0443\u0432\u0430\u043d \u043f\u0440\u043e\u0435\u043a\u0442. \u0414\u043e\u0431\u0438\u0458\u0442\u0435 ZIP \u0430\u0440\u0445\u0438\u0432\u0430 \u0441\u043e \u0432\u0435\u0440\u0437\u0438\u0458\u0430 \u043d\u0430 \u0432\u0435\u0431-\u043b\u043e\u043a\u0430\u0446\u0438\u0458\u0430\u0442\u0430 \u0448\u0442\u043e \u043c\u043e\u0436\u0435\u0442\u0435 \u0434\u0430 \u0458\u0430 \u0443\u0440\u0435\u0434\u0443\u0432\u0430\u0442\u0435 \u0438\u043b\u0438 \u043f\u0430\u043a\u0435\u0442 \u0437\u0430 \u0438\u043d\u0441\u0442\u0430\u043b\u0430\u0446\u0438\u0458\u0430. \u0412\u043e\u0434\u0438\u0447\u043e\u0442 \u0437\u0430 MCP \u0458\u0430 \u043e\u043f\u0444\u0430\u045c\u0430 \u0438 \u0440\u0430\u0431\u043e\u0442\u0430\u0442\u0430 \u0441\u043e Docker, JoomEngine Desktop \u0438 \u043f\u043e\u0441\u0442\u043e\u0458\u043d\u0438 \u0432\u0435\u0431-\u043b\u043e\u043a\u0430\u0446\u0438\u0438 \u043d\u0430 Joomla."
+          },
+          "ml-IN": {
+            "subtitle": "Joomla \u0d18\u0d1f\u0d15\u0d19\u0d4d\u0d19\u0d7e \u0d28\u0d3f\u0d7c\u0d2e\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d15",
+            "description": "JCB \u0d09\u0d2a\u0d2f\u0d4b\u0d17\u0d3f\u0d1a\u0d4d\u0d1a\u0d4d Joomla \u0d18\u0d1f\u0d15\u0d19\u0d4d\u0d19\u0d7e \u0d28\u0d3f\u0d7c\u0d2e\u0d3f\u0d1a\u0d4d\u0d1a\u0d4d \u0d2a\u0d30\u0d3f\u0d36\u0d4b\u0d27\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d15. Playground \u0d09\u0d2a\u0d2f\u0d4b\u0d17\u0d3f\u0d1a\u0d4d\u0d1a\u0d4d \u0d2a\u0d41\u0d24\u0d3f\u0d2f\u0d4a\u0d30\u0d41 \u0d2a\u0d4d\u0d30\u0d4b\u0d1c\u0d15\u0d4d\u0d31\u0d4d\u0d31\u0d4d \u0d06\u0d30\u0d02\u0d2d\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d15\u0d2f\u0d4b \u0d38\u0d47\u0d35\u0d4d \u0d1a\u0d46\u0d2f\u0d4d\u0d24 \u0d2a\u0d4d\u0d30\u0d4b\u0d1c\u0d15\u0d4d\u0d31\u0d4d\u0d31\u0d4d \u0d35\u0d40\u0d23\u0d4d\u0d1f\u0d41\u0d02 \u0d24\u0d41\u0d31\u0d15\u0d4d\u0d15\u0d41\u0d15\u0d2f\u0d4b \u0d1a\u0d46\u0d2f\u0d4d\u0d2f\u0d41\u0d15. \u0d2a\u0d3f\u0d28\u0d4d\u0d28\u0d40\u0d1f\u0d4d \u0d2e\u0d3e\u0d31\u0d4d\u0d31\u0d19\u0d4d\u0d19\u0d7e \u0d35\u0d30\u0d41\u0d24\u0d4d\u0d24\u0d3e\u0d7b \u0d38\u0d48\u0d31\u0d4d\u0d31\u0d4d \u0d2e\u0d41\u0d34\u0d41\u0d35\u0d7b ZIP \u0d2b\u0d2f\u0d32\u0d3e\u0d2f\u0d3f \u0d21\u0d57\u0d7a\u0d32\u0d4b\u0d21\u0d4d \u0d1a\u0d46\u0d2f\u0d4d\u0d2f\u0d3e\u0d02. \u0d2a\u0d15\u0d30\u0d02 \u0d07\u0d7b\u0d38\u0d4d\u0d31\u0d4d\u0d31\u0d3e\u0d33\u0d31\u0d41\u0d02 \u0d32\u0d2d\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d02. Docker, JoomEngine Desktop, \u0d28\u0d3f\u0d32\u0d35\u0d3f\u0d32\u0d41\u0d33\u0d4d\u0d33 Joomla \u0d38\u0d48\u0d31\u0d4d\u0d31\u0d41\u0d15\u0d7e \u0d0e\u0d28\u0d4d\u0d28\u0d3f\u0d35\u0d2f\u0d3f\u0d7d \u0d2a\u0d4d\u0d30\u0d35\u0d7c\u0d24\u0d4d\u0d24\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d28\u0d4d\u0d28 \u0d35\u0d3f\u0d27\u0d35\u0d41\u0d02 MCP \u0d2e\u0d3e\u0d7c\u0d17\u0d28\u0d3f\u0d7c\u0d26\u0d47\u0d36\u0d24\u0d4d\u0d24\u0d3f\u0d32\u0d41\u0d23\u0d4d\u0d1f\u0d4d."
+          },
+          "mn-MN": {
+            "subtitle": "Joomla \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 \u0431\u04af\u0442\u044d\u044d\u0445",
+            "description": "JCB \u0430\u0448\u0438\u0433\u043b\u0430\u043d Joomla \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 \u0431\u04af\u0442\u044d\u044d\u0436, \u0442\u0443\u0440\u0448\u0430\u0430\u0440\u0430\u0439. Playground \u0434\u044d\u044d\u0440 \u0448\u0438\u043d\u044d \u0442\u04e9\u0441\u04e9\u043b \u044d\u0445\u043b\u04af\u04af\u043b\u044d\u0445 \u044d\u0441\u0432\u044d\u043b \u0445\u0430\u0434\u0433\u0430\u043b\u0441\u0430\u043d \u0442\u04e9\u0441\u043b\u04e9\u04e9 \u0434\u0430\u0445\u0438\u043d \u043d\u044d\u044d\u0445 \u0431\u043e\u043b\u043e\u043c\u0436\u0442\u043e\u0439. \u0414\u0430\u0440\u0430\u0430 \u043d\u044c \u0437\u0430\u0441\u0432\u0430\u0440\u043b\u0430\u0445\u044b\u043d \u0442\u0443\u043b\u0434 \u0441\u0430\u0439\u0442\u0430\u0430 \u0431\u04af\u0445\u044d\u043b\u0434 \u043d\u044c ZIP \u0444\u0430\u0439\u043b\u0430\u0430\u0440 \u0442\u0430\u0442\u0430\u0436 \u0430\u0432\u0430\u0445 \u044d\u0441\u0432\u044d\u043b \u0441\u0443\u0443\u043b\u0433\u0430\u0433\u0447\u0438\u0439\u0433 \u0441\u043e\u043d\u0433\u043e\u043e\u0440\u043e\u0439. MCP \u0433\u0430\u0440\u044b\u043d \u0430\u0432\u043b\u0430\u0433\u0430\u0434 Docker, JoomEngine Desktop \u0431\u043e\u043b\u043e\u043d \u043e\u0434\u043e\u043e \u0430\u0448\u0438\u0433\u043b\u0430\u0436 \u0431\u0443\u0439 Joomla \u0441\u0430\u0439\u0442 \u0434\u044d\u044d\u0440 \u0445\u044d\u0440\u0445\u044d\u043d \u0430\u0436\u0438\u043b\u043b\u0430\u0445\u044b\u0433 \u043c\u04e9\u043d \u0442\u0430\u0439\u043b\u0431\u0430\u0440\u043b\u0430\u0441\u0430\u043d."
+          },
+          "mr-IN": {
+            "subtitle": "Joomla \u0918\u091f\u0915 \u0924\u092f\u093e\u0930 \u0915\u0930\u093e",
+            "description": "JCB \u0935\u093e\u092a\u0930\u0942\u0928 Joomla \u0918\u091f\u0915 \u0924\u092f\u093e\u0930 \u0915\u0930\u093e \u0906\u0923\u093f \u0924\u094d\u092f\u093e\u0902\u091a\u0940 \u091a\u093e\u091a\u0923\u0940 \u0918\u094d\u092f\u093e. Playground \u092e\u0927\u094d\u092f\u0947 \u0928\u0935\u0940\u0928 \u092a\u094d\u0930\u0915\u0932\u094d\u092a \u0938\u0941\u0930\u0942 \u0915\u0930\u093e \u0915\u093f\u0902\u0935\u093e \u091c\u0924\u0928 \u0915\u0947\u0932\u0947\u0932\u093e \u092a\u094d\u0930\u0915\u0932\u094d\u092a \u092a\u0941\u0928\u094d\u0939\u093e \u0909\u0918\u0921\u093e. \u0928\u0902\u0924\u0930 \u092c\u0926\u0932 \u0915\u0930\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u0940 \u0938\u0902\u092a\u0942\u0930\u094d\u0923 \u0938\u093e\u0907\u091f\u091a\u0940 ZIP \u092b\u093e\u0907\u0932 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u093e \u0915\u093f\u0902\u0935\u093e \u0907\u0928\u094d\u0938\u094d\u091f\u0949\u0932\u0930 \u092e\u093f\u0933\u0935\u093e. Docker, JoomEngine Desktop \u0906\u0923\u093f \u0935\u093f\u0926\u094d\u092f\u092e\u093e\u0928 Joomla \u0938\u093e\u0907\u091f\u0935\u0930 \u0915\u093e\u092e \u0915\u0938\u0947 \u0915\u0930\u093e\u092f\u091a\u0947 \u0939\u0947\u0939\u0940 MCP \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u093f\u0915\u0947\u0924 \u0938\u093e\u0902\u0917\u093f\u0924\u0932\u0947 \u0906\u0939\u0947."
+          },
+          "ms-MY": {
+            "subtitle": "Bina komponen Joomla",
+            "description": "Bina dan uji komponen Joomla dengan JCB. Mulakan projek baharu dalam Playground atau buka semula projek yang telah disimpan. Muat turun keseluruhan laman dalam format ZIP untuk disunting kemudian atau dapatkan pemasang komponen. Panduan MCP juga menerangkan cara menggunakan Docker, JoomEngine Desktop dan laman Joomla sedia ada."
+          },
+          "mt-MT": {
+            "subtitle": "O\u0127loq komponenti g\u0127al Joomla",
+            "description": "O\u0127loq u ttestja komponenti g\u0127al Joomla b\u2019JCB. Ibda fi Playground jew er\u0121a\u2019 ifta\u0127 pro\u0121ett li ssejvjajt. Ni\u017c\u017cel ver\u017cjoni tas-sit li tista\u2019 teditja f\u2019fajl ZIP jew il-pakkett tal-installazzjoni tal-komponent. Il-gwida dwar MCP tkopri wkoll Docker, JoomEngine Desktop u siti e\u017cistenti ta\u2019 Joomla."
+          },
+          "my-MM": {
+            "subtitle": "Joomla \u1021\u1005\u102d\u1010\u103a\u1021\u1015\u102d\u102f\u1004\u103a\u1038 \u1016\u1014\u103a\u1010\u102e\u1038\u1015\u102b",
+            "description": "JCB \u1016\u103c\u1004\u1037\u103a Joomla \u1021\u1005\u102d\u1010\u103a\u1021\u1015\u102d\u102f\u1004\u103a\u1038\u1019\u103b\u102c\u1038\u1000\u102d\u102f \u1016\u1014\u103a\u1010\u102e\u1038\u1015\u103c\u102e\u1038 \u1005\u1019\u103a\u1038\u101e\u1015\u103a\u1015\u102b\u104b Playground \u1010\u103d\u1004\u103a \u1015\u101b\u1031\u102c\u1002\u103b\u1000\u103a\u1021\u101e\u1005\u103a\u1010\u1005\u103a\u1001\u102f \u1005\u1010\u1004\u103a\u1015\u102b \u101e\u102d\u102f\u1037\u1019\u101f\u102f\u1010\u103a \u101e\u102d\u1019\u103a\u1038\u1011\u102c\u1038\u101e\u1031\u102c \u1015\u101b\u1031\u102c\u1002\u103b\u1000\u103a\u1000\u102d\u102f \u1015\u103c\u1014\u103a\u1016\u103d\u1004\u1037\u103a\u1015\u102b\u104b \u1014\u1031\u102c\u1000\u103a\u1015\u102d\u102f\u1004\u103a\u1038\u1010\u103d\u1004\u103a \u1015\u103c\u1004\u103a\u1006\u1004\u103a\u1014\u102d\u102f\u1004\u103a\u101b\u1014\u103a \u101d\u1018\u103a\u1006\u102d\u102f\u1000\u103a\u1000\u102d\u102f ZIP \u1016\u102d\u102f\u1004\u103a\u1021\u1016\u103c\u1005\u103a \u101b\u101a\u1030\u1015\u102b \u101e\u102d\u102f\u1037\u1019\u101f\u102f\u1010\u103a \u1011\u100a\u1037\u103a\u101e\u103d\u1004\u103a\u1038\u101b\u1014\u103a \u1015\u101b\u102d\u102f\u1002\u101b\u1019\u103a\u1000\u102d\u102f \u101b\u101a\u1030\u1015\u102b\u104b MCP \u101c\u1019\u103a\u1038\u100a\u103d\u103e\u1014\u103a\u1010\u103d\u1004\u103a Docker\u104a JoomEngine Desktop \u1014\u103e\u1004\u1037\u103a \u101c\u1000\u103a\u101b\u103e\u102d Joomla \u101d\u1018\u103a\u1006\u102d\u102f\u1000\u103a\u1019\u103b\u102c\u1038\u1000\u102d\u102f \u1021\u101e\u102f\u1036\u1038\u1015\u103c\u102f\u1014\u100a\u103a\u1038\u101c\u100a\u103a\u1038 \u1015\u102b\u101d\u1004\u103a\u1015\u102b\u101e\u100a\u103a\u104b"
+          },
+          "nb-NO": {
+            "subtitle": "Lag Joomla-komponenter",
+            "description": "Lag og test Joomla-komponenter med JCB. Start i Playground eller \u00e5pne et lagret prosjekt p\u00e5 nytt. Last ned en ZIP-fil med nettstedet du kan redigere videre, eller en installasjonspakke for komponenten. MCP-veiledningen tar ogs\u00e5 for seg Docker, JoomEngine Desktop og eksisterende Joomla-nettsteder."
+          },
+          "ne-NP": {
+            "subtitle": "Joomla \u0915\u092e\u094d\u092a\u094b\u0928\u0947\u0928\u094d\u091f \u092c\u0928\u093e\u0909\u0928\u0941\u0939\u094b\u0938\u094d",
+            "description": "JCB \u092a\u094d\u0930\u092f\u094b\u0917 \u0917\u0930\u0947\u0930 Joomla \u0915\u092e\u094d\u092a\u094b\u0928\u0947\u0928\u094d\u091f \u092c\u0928\u093e\u0909\u0928\u0941\u0939\u094b\u0938\u094d \u0930 \u092a\u0930\u0940\u0915\u094d\u0937\u0923 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d\u0964 Playground \u092e\u093e \u0928\u092f\u093e\u0901 \u092a\u0930\u093f\u092f\u094b\u091c\u0928\u093e \u0938\u0941\u0930\u0941 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u0935\u093e \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0930\u093e\u0916\u0947\u0915\u094b \u092a\u0930\u093f\u092f\u094b\u091c\u0928\u093e \u092b\u0947\u0930\u093f \u0916\u094b\u0932\u094d\u0928\u0941\u0939\u094b\u0938\u094d\u0964 \u092a\u091b\u093f \u0938\u092e\u094d\u092a\u093e\u0926\u0928 \u0917\u0930\u094d\u0928 \u092a\u0942\u0930\u0948 \u0938\u093e\u0907\u091f\u0915\u094b ZIP \u092b\u093e\u0907\u0932 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u0935\u093e \u0907\u0928\u094d\u0938\u094d\u091f\u0932\u0930 \u0932\u093f\u0928\u0941\u0939\u094b\u0938\u094d\u0964 MCP \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0915\u093e\u092e\u093e Docker, JoomEngine Desktop \u0930 \u0935\u093f\u0926\u094d\u092f\u092e\u093e\u0928 Joomla \u0938\u093e\u0907\u091f\u0939\u0930\u0942\u092e\u093e \u0915\u093e\u092e \u0917\u0930\u094d\u0928\u0947 \u0924\u0930\u093f\u0915\u093e \u092a\u0928\u093f \u0938\u092e\u0947\u091f\u093f\u090f\u0915\u094b \u091b\u0964"
+          },
+          "nl-BE": {
+            "subtitle": "Bouw Joomla-componenten",
+            "description": "Bouw en test Joomla-componenten met JCB. Ga aan de slag in Playground of open een bewaard project opnieuw. Download een ZIP-bestand met de bewerkbare website of een installatiepakket voor je Joomla-component. De MCP-handleiding behandelt ook Docker, JoomEngine Desktop en bestaande Joomla-websites."
+          },
+          "nl-NL": {
+            "subtitle": "Bouw Joomla-componenten",
+            "description": "Bouw en test Joomla-componenten met JCB. Begin in Playground of open een opgeslagen project opnieuw. Download een ZIP-bestand met de bewerkbare website of een installatiepakket voor je Joomla-component. De MCP-handleiding behandelt ook Docker, JoomEngine Desktop en bestaande Joomla-websites."
+          },
+          "nn-NO": {
+            "subtitle": "Lag Joomla-komponentar",
+            "description": "Lag og test Joomla-komponentar med JCB. Start i Playground eller opne eit lagra prosjekt p\u00e5 nytt. Last ned ei ZIP-fil med nettstaden du kan redigere vidare, eller ein installasjonspakke for komponenten. MCP-rettleiinga tek \u00f2g for seg Docker, JoomEngine Desktop og eksisterande Joomla-nettstader."
+          },
+          "pa-IN": {
+            "subtitle": "Joomla \u0a15\u0a70\u0a2a\u0a4b\u0a28\u0a48\u0a02\u0a1f \u0a2c\u0a23\u0a3e\u0a13",
+            "description": "JCB \u0a28\u0a3e\u0a32 Joomla \u0a15\u0a70\u0a2a\u0a4b\u0a28\u0a48\u0a02\u0a1f \u0a2c\u0a23\u0a3e\u0a13 \u0a05\u0a24\u0a47 \u0a09\u0a28\u0a4d\u0a39\u0a3e\u0a02 \u0a26\u0a40 \u0a1c\u0a3e\u0a02\u0a1a \u0a15\u0a30\u0a4b\u0964 Playground \u0a35\u0a3f\u0a71\u0a1a \u0a28\u0a35\u0a3e\u0a02 \u0a2a\u0a4d\u0a30\u0a4b\u0a1c\u0a48\u0a15\u0a1f \u0a38\u0a3c\u0a41\u0a30\u0a42 \u0a15\u0a30\u0a4b \u0a1c\u0a3e\u0a02 \u0a38\u0a70\u0a2d\u0a3e\u0a32\u0a3f\u0a06 \u0a39\u0a4b\u0a07\u0a06 \u0a2a\u0a4d\u0a30\u0a4b\u0a1c\u0a48\u0a15\u0a1f \u0a2e\u0a41\u0a5c \u0a16\u0a4b\u0a32\u0a4d\u0a39\u0a4b\u0964 \u0a2c\u0a3e\u0a05\u0a26 \u0a35\u0a3f\u0a71\u0a1a \u0a2c\u0a26\u0a32\u0a3e\u0a05 \u0a15\u0a30\u0a28 \u0a32\u0a08 \u0a2a\u0a42\u0a30\u0a40 \u0a38\u0a3e\u0a08\u0a1f \u0a26\u0a40 ZIP \u0a2b\u0a3c\u0a3e\u0a08\u0a32 \u0a21\u0a3e\u0a0a\u0a28\u0a32\u0a4b\u0a21 \u0a15\u0a30\u0a4b \u0a1c\u0a3e\u0a02 \u0a07\u0a70\u0a38\u0a1f\u0a3e\u0a32\u0a30 \u0a32\u0a35\u0a4b\u0964 MCP \u0a17\u0a3e\u0a08\u0a21 \u0a35\u0a3f\u0a71\u0a1a Docker, JoomEngine Desktop \u0a05\u0a24\u0a47 \u0a2e\u0a4c\u0a1c\u0a42\u0a26\u0a3e Joomla \u0a38\u0a3e\u0a08\u0a1f\u0a3e\u0a02 \u0a28\u0a3e\u0a32 \u0a15\u0a70\u0a2e \u0a15\u0a30\u0a28 \u0a26\u0a3e \u0a24\u0a30\u0a40\u0a15\u0a3e \u0a35\u0a40 \u0a26\u0a71\u0a38\u0a3f\u0a06 \u0a17\u0a3f\u0a06 \u0a39\u0a48\u0964"
+          },
+          "pl-PL": {
+            "subtitle": "Tw\u00f3rz komponenty Joomla",
+            "description": "Tw\u00f3rz i testuj komponenty do systemu Joomla za pomoc\u0105 JCB. Zacznij prac\u0119 w \u015brodowisku Playground lub ponownie otw\u00f3rz zapisany projekt. Pobierz archiwum ZIP z witryn\u0105 do dalszej edycji albo pakiet instalacyjny komponentu. Przewodnik po MCP opisuje r\u00f3wnie\u017c prac\u0119 z narz\u0119dziami Docker i JoomEngine Desktop oraz z istniej\u0105cymi witrynami opartymi na Joomla."
+          },
+          "ps-AF": {
+            "subtitle": "\u062f Joomla \u0628\u0631\u062e\u06d0 \u062c\u0648\u0693\u06d0 \u06a9\u0693\u0626",
+            "description": "\u062f JCB \u067e\u0647 \u0648\u0633\u06cc\u0644\u0647 \u062f Joomla \u0628\u0631\u062e\u06d0 \u062c\u0648\u0693\u06d0 \u0627\u0648 \u0648\u0627\u0632\u0645\u0648\u06cc\u0626. \u067e\u0647 Playground \u06a9\u06d0 \u067e\u06cc\u0644 \u0648\u06a9\u0693\u0626 \u06cc\u0627 \u06cc\u0648\u0647 \u062e\u0648\u0646\u062f\u064a \u0634\u0648\u06d0 \u067e\u0631\u0648\u0698\u0647 \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0632\u0626. \u062f \u062f\u0627\u0633\u06d0 \u0648\u06d0\u0628\u067e\u0627\u06bc\u06d0 ZIP \u0641\u0627\u06cc\u0644 \u062a\u0631\u0644\u0627\u0633\u0647 \u06a9\u0693\u0626 \u0686\u06d0 \u0633\u0645\u0648\u0646 \u067e\u06a9\u06d0 \u0631\u0627\u0648\u0633\u062a\u0644\u06cc \u0634\u0626\u060c \u06cc\u0627 \u062f \u0646\u0635\u0628\u0648\u0644\u0648 \u0628\u0633\u062a\u0647 \u0648\u0627\u062e\u0644\u0626. \u062f MCP \u0644\u0627\u0631\u069a\u0648\u062f \u062f Docker\u060c JoomEngine Desktop \u0627\u0648 \u062f Joomla \u062f \u0634\u062a\u0647 \u0648\u06d0\u0628\u067e\u0627\u06bc\u0648 \u067e\u0647 \u0627\u0693\u0647 \u0647\u0645 \u0645\u0639\u0644\u0648\u0645\u0627\u062a \u062f\u0631\u06a9\u0648\u064a."
+          },
+          "pt-BR": {
+            "subtitle": "Crie componentes Joomla",
+            "description": "Crie e teste componentes Joomla com o JCB. Comece no Playground ou reabra um projeto salvo. Baixe o site edit\u00e1vel em um arquivo ZIP ou obtenha o instalador do componente. O guia do MCP tamb\u00e9m aborda o Docker, o JoomEngine Desktop e sites Joomla existentes."
+          },
+          "pt-PT": {
+            "subtitle": "Crie componentes para Joomla",
+            "description": "Crie e teste componentes para Joomla com o JCB. Comece no Playground ou volte a abrir um projeto guardado. Obtenha uma vers\u00e3o edit\u00e1vel do site num ficheiro ZIP ou o pacote de instala\u00e7\u00e3o do componente. O guia do MCP tamb\u00e9m explica como trabalhar com o Docker, o JoomEngine Desktop e sites Joomla existentes."
+          },
+          "ro-RO": {
+            "subtitle": "Creeaz\u0103 componente Joomla",
+            "description": "Creeaz\u0103 \u0219i testeaz\u0103 componente Joomla cu JCB. \u00cencepe \u00een Playground sau redeschide un proiect salvat. Ob\u021bine o arhiv\u0103 ZIP cu site-ul pe care \u00eel po\u021bi edita \u00een continuare sau un pachet de instalare. Ghidul MCP acoper\u0103 \u0219i lucrul cu Docker, JoomEngine Desktop \u0219i site-urile Joomla existente."
+          },
+          "ru-RU": {
+            "subtitle": "\u0421\u043e\u0437\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u044b Joomla",
+            "description": "\u0421\u043e\u0437\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u0438 \u0442\u0435\u0441\u0442\u0438\u0440\u0443\u0439\u0442\u0435 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u044b Joomla \u0441 \u043f\u043e\u043c\u043e\u0449\u044c\u044e JCB. \u041d\u0430\u0447\u043d\u0438\u0442\u0435 \u0440\u0430\u0431\u043e\u0442\u0443 \u0432 Playground \u0438\u043b\u0438 \u0437\u0430\u043d\u043e\u0432\u043e \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0439 \u043f\u0440\u043e\u0435\u043a\u0442. \u041f\u043e\u043b\u0443\u0447\u0438\u0442\u0435 ZIP-\u0430\u0440\u0445\u0438\u0432 \u0441 \u0440\u0435\u0434\u0430\u043a\u0442\u0438\u0440\u0443\u0435\u043c\u043e\u0439 \u0432\u0435\u0440\u0441\u0438\u0435\u0439 \u0441\u0430\u0439\u0442\u0430 \u0438\u043b\u0438 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043e\u0447\u043d\u044b\u0439 \u043f\u0430\u043a\u0435\u0442 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0430. \u0412 \u0440\u0443\u043a\u043e\u0432\u043e\u0434\u0441\u0442\u0432\u0435 \u043f\u043e MCP \u0442\u0430\u043a\u0436\u0435 \u043e\u043f\u0438\u0441\u0430\u043d\u0430 \u0440\u0430\u0431\u043e\u0442\u0430 \u0441 Docker, JoomEngine Desktop \u0438 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044e\u0449\u0438\u043c\u0438 \u0441\u0430\u0439\u0442\u0430\u043c\u0438 \u043d\u0430 Joomla."
+          },
+          "rw-RW": {
+            "subtitle": "Kora ibice bya Joomla",
+            "description": "Koresha JCB mu gukora no kugerageza ibice bya Joomla. Tangirira muri Playground cyangwa wongere ufungure umushinga wabitswe. Bona dosiye ya ZIP irimo urubuga ushobora guhindura cyangwa ipaki yo kwinjizamo porogaramu. Imfashanyigisho ya MCP isobanura kandi uko wakoresha Docker, JoomEngine Desktop n\u2019imbuga za Joomla zisanzweho."
+          },
+          "si-LK": {
+            "subtitle": "Joomla \u0dc3\u0d82\u0dbb\u0da0\u0d9a \u0dc3\u0dcf\u0daf\u0db1\u0dca\u0db1",
+            "description": "JCB \u0db7\u0dcf\u0dc0\u0dd2\u0dad\u0dba\u0dd9\u0db1\u0dca Joomla \u0dc3\u0d82\u0dbb\u0da0\u0d9a \u0dc3\u0dcf\u0daf\u0dcf \u0db4\u0dbb\u0dd3\u0d9a\u0dca\u0dc2\u0dcf \u0d9a\u0dbb\u0db1\u0dca\u0db1. Playground \u0dad\u0dd4\u0dc5 \u0db1\u0dc0 \u0dc0\u0dca\u0dba\u0dcf\u0db4\u0dd8\u0dad\u0dd2\u0dba\u0d9a\u0dca \u0d85\u0dbb\u0db9\u0db1\u0dca\u0db1 \u0dc4\u0ddd \u0dc3\u0dd4\u0dbb\u0dd0\u0d9a\u0dd2 \u0dc0\u0dca\u0dba\u0dcf\u0db4\u0dd8\u0dad\u0dd2\u0dba\u0d9a\u0dca \u0db1\u0dd0\u0dc0\u0dad \u0dc0\u0dd2\u0dc0\u0dd8\u0dad \u0d9a\u0dbb\u0db1\u0dca\u0db1. \u0db4\u0dc3\u0dd4\u0dc0 \u0dc3\u0d82\u0dc3\u0dca\u0d9a\u0dbb\u0dab\u0dba \u0d9a\u0dd2\u0dbb\u0dd3\u0db8\u0da7 \u0db8\u0dd4\u0dc5\u0dd4 \u0dc0\u0dd9\u0db6\u0dca \u0d85\u0da9\u0dc0\u0dd2\u0dba\u0db8 ZIP \u0d9c\u0ddc\u0db1\u0dd4\u0dc0\u0d9a\u0dca \u0dbd\u0dd9\u0dc3 \u0db6\u0dcf\u0d9c\u0db1\u0dca\u0db1 \u0dc4\u0ddd \u0dc3\u0dca\u0dae\u0dcf\u0db4\u0d9a\u0dba \u0dbd\u0db6\u0dcf\u0d9c\u0db1\u0dca\u0db1. Docker, JoomEngine Desktop \u0dc3\u0dc4 \u0daf\u0dd0\u0db1\u0da7 \u0db4\u0dc0\u0dad\u0dd2\u0db1 Joomla \u0dc0\u0dd9\u0db6\u0dca \u0d85\u0da9\u0dc0\u0dd2 \u0dc3\u0db8\u0d9f \u0dc0\u0dd0\u0da9 \u0d9a\u0dbb\u0db1 \u0d86\u0d9a\u0dcf\u0dbb\u0dba \u0daf MCP \u0db8\u0dcf\u0dbb\u0dca\u0d9c\u0ddd\u0db4\u0daf\u0dda\u0dc1\u0dba\u0dda \u0dc0\u0dd2\u0dc3\u0dca\u0dad\u0dbb \u0d9a\u0dbb \u0d87\u0dad."
+          },
+          "sk-SK": {
+            "subtitle": "Tvorba komponentov pre Joomla",
+            "description": "Vytv\u00e1rajte a testujte komponenty pre syst\u00e9m Joomla pomocou n\u00e1stroja JCB. Za\u010dnite v prostred\u00ed Playground alebo znova otvorte ulo\u017een\u00fd projekt. Z\u00edskajte arch\u00edv ZIP s webom, ktor\u00fd m\u00f4\u017eete \u010falej upravova\u0165, alebo in\u0161tala\u010dn\u00fd bal\u00edk. Pr\u00edru\u010dka k MCP opisuje aj pr\u00e1cu s n\u00e1strojmi Docker a JoomEngine Desktop a s existuj\u00facimi webmi na platforme Joomla."
+          },
+          "sl-SI": {
+            "subtitle": "Ustvarite komponente za Joomla",
+            "description": "Z orodjem JCB ustvarjajte in preizku\u0161ajte komponente za sistem Joomla. Za\u010dnite v okolju Playground ali znova odprite shranjen projekt. Prenesite arhiv ZIP s spletnim mestom za nadaljnje urejanje ali namestitveni paket. Vodnik za MCP opisuje tudi delo z orodjema Docker in JoomEngine Desktop ter obstoje\u010dimi spletnimi mesti na platformi Joomla."
+          },
+          "sn-ZW": {
+            "subtitle": "Vaka zvikamu zveJoomla",
+            "description": "Shandisa JCB kuvaka uye kuyedza zvikamu zveJoomla. Tanga muPlayground kana kuvhurazve purojekiti yakachengetwa. Wana faira reZIP rine saiti yaunogona kugadzirisa kana chirongwa chekuisa software. Gwaro reMCP rinotsanangurawo Docker, JoomEngine Desktop nemasaiti eJoomla agara aripo."
+          },
+          "so-SO": {
+            "subtitle": "Dhis qaybaha Joomla",
+            "description": "Adeegso JCB si aad u dhisto una tijaabiso qaybaha Joomla. Ka bilow Playground ama dib u fur mashruuc kaydsan. Hel fayl ZIP ah oo ka kooban degel aad wax ka beddeli karto ama hel xirmo rakibid. Hagaha MCP wuxuu kaloo sharxayaa Docker, JoomEngine Desktop iyo degellada Joomla ee hore u jiray."
+          },
+          "sq-AL": {
+            "subtitle": "Krijo komponent\u00eb p\u00ebr Joomla",
+            "description": "Krijo dhe testo komponent\u00eb p\u00ebr Joomla me JCB. Fillo n\u00eb Playground ose rihap nj\u00eb projekt t\u00eb ruajtur. Merr nj\u00eb arkiv ZIP me faqen q\u00eb mund ta redaktosh ose nj\u00eb paket\u00eb instalimi. Udh\u00ebzuesi p\u00ebr MCP mbulon edhe Docker, JoomEngine Desktop dhe faqet ekzistuese n\u00eb Joomla."
+          },
+          "sr-Latn-RS": {
+            "subtitle": "Razvoj komponenti za Joomla",
+            "description": "Napravite i testirajte komponente za sistem Joomla pomo\u0107u alata JCB. Po\u010dnite u okru\u017eenju Playground ili ponovo otvorite sa\u010duvani projekat. Preuzmite ZIP arhivu sa sajtom koji mo\u017eete dalje da ure\u0111ujete ili instalacioni paket. Vodi\u010d za MCP obuhvata i rad sa alatima Docker i JoomEngine Desktop i postoje\u0107im sajtovima na platformi Joomla."
+          },
+          "sr-RS": {
+            "subtitle": "\u0420\u0430\u0437\u0432\u043e\u0458 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0438 \u0437\u0430 Joomla",
+            "description": "\u041d\u0430\u043f\u0440\u0430\u0432\u0438\u0442\u0435 \u0438 \u0442\u0435\u0441\u0442\u0438\u0440\u0430\u0458\u0442\u0435 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0435 \u0437\u0430 \u0441\u0438\u0441\u0442\u0435\u043c Joomla \u043f\u043e\u043c\u043e\u045b\u0443 \u0430\u043b\u0430\u0442\u0430 JCB. \u041f\u043e\u0447\u043d\u0438\u0442\u0435 \u0443 \u043e\u043a\u0440\u0443\u0436\u0435\u045a\u0443 Playground \u0438\u043b\u0438 \u043f\u043e\u043d\u043e\u0432\u043e \u043e\u0442\u0432\u043e\u0440\u0438\u0442\u0435 \u0441\u0430\u0447\u0443\u0432\u0430\u043d\u0438 \u043f\u0440\u043e\u0458\u0435\u043a\u0430\u0442. \u041f\u0440\u0435\u0443\u0437\u043c\u0438\u0442\u0435 ZIP \u0430\u0440\u0445\u0438\u0432\u0443 \u0441\u0430 \u0441\u0430\u0458\u0442\u043e\u043c \u043a\u043e\u0458\u0438 \u043c\u043e\u0436\u0435\u0442\u0435 \u0434\u0430\u0459\u0435 \u0434\u0430 \u0443\u0440\u0435\u0452\u0443\u0458\u0435\u0442\u0435 \u0438\u043b\u0438 \u0438\u043d\u0441\u0442\u0430\u043b\u0430\u0446\u0438\u043e\u043d\u0438 \u043f\u0430\u043a\u0435\u0442. \u0412\u043e\u0434\u0438\u0447 \u0437\u0430 MCP \u043e\u0431\u0443\u0445\u0432\u0430\u0442\u0430 \u0438 \u0440\u0430\u0434 \u0441\u0430 \u0430\u043b\u0430\u0442\u0438\u043c\u0430 Docker \u0438 JoomEngine Desktop \u0438 \u043f\u043e\u0441\u0442\u043e\u0458\u0435\u045b\u0438\u043c \u0441\u0430\u0458\u0442\u043e\u0432\u0438\u043c\u0430 \u043d\u0430 \u043f\u043b\u0430\u0442\u0444\u043e\u0440\u043c\u0438 Joomla."
+          },
+          "st-ZA": {
+            "subtitle": "Haha dikarolo tsa Joomla",
+            "description": "Sebedisa JCB ho haha le ho leka dikarolo tsa Joomla. Qala ho Playground kapa o bule projeke e bolokilweng hape. Fumana faele ya ZIP e nang le webosaete eo o ka e hlophisang kapa lenaneo la ho kenya software. Tataiso ya MCP e boetse e hlalosa Docker, JoomEngine Desktop le diwebosaete tsa Joomla tse seng di ntse di le teng."
+          },
+          "sv-SE": {
+            "subtitle": "Skapa Joomla-komponenter",
+            "description": "Skapa och testa Joomla-komponenter med JCB. B\u00f6rja i Playground eller \u00f6ppna ett sparat projekt igen. H\u00e4mta en redigerbar version av webbplatsen som ZIP-fil eller ett installationspaket f\u00f6r komponenten. MCP-guiden tar \u00e4ven upp Docker, JoomEngine Desktop och befintliga Joomla-webbplatser."
+          },
+          "sw-KE": {
+            "subtitle": "Unda vipengele vya Joomla",
+            "description": "Tumia JCB kuunda na kujaribu vipengele vya Joomla. Anza kwenye Playground au fungua tena mradi uliohifadhiwa. Pata faili la ZIP lenye tovuti unayoweza kuhariri au kifurushi cha usakinishaji. Mwongozo wa MCP pia unaeleza jinsi ya kutumia Docker, JoomEngine Desktop na tovuti zilizopo za Joomla."
+          },
+          "sw-TZ": {
+            "subtitle": "Tengeneza vipengele vya Joomla",
+            "description": "Tengeneza na ujaribu vipengele vya Joomla kwa kutumia JCB. Anza kwenye Playground au fungua tena mradi uliouhifadhi. Pata tovuti unayoweza kuhariri katika faili la ZIP au chagua kifurushi cha usakinishaji. Mwongozo wa MCP pia unaeleza jinsi ya kufanya kazi na Docker, JoomEngine Desktop na tovuti za Joomla zilizopo."
+          },
+          "ta-IN": {
+            "subtitle": "Joomla \u0b95\u0bc2\u0bb1\u0bc1\u0b95\u0bb3\u0bc8 \u0b89\u0bb0\u0bc1\u0bb5\u0bbe\u0b95\u0bcd\u0b95\u0bb5\u0bc1\u0bae\u0bcd",
+            "description": "JCB \u0bae\u0bc2\u0bb2\u0bae\u0bcd Joomla \u0b95\u0bc2\u0bb1\u0bc1\u0b95\u0bb3\u0bc8 \u0b89\u0bb0\u0bc1\u0bb5\u0bbe\u0b95\u0bcd\u0b95\u0bbf\u0b9a\u0bcd \u0b9a\u0bcb\u0ba4\u0bbf\u0b95\u0bcd\u0b95\u0bb5\u0bc1\u0bae\u0bcd. Playground \u0ba4\u0bb3\u0ba4\u0bcd\u0ba4\u0bbf\u0bb2\u0bcd \u0baa\u0bc1\u0ba4\u0bbf\u0baf \u0ba4\u0bbf\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bc8\u0ba4\u0bcd \u0ba4\u0bca\u0b9f\u0b99\u0bcd\u0b95\u0bb5\u0bc1\u0bae\u0bcd \u0b85\u0bb2\u0bcd\u0bb2\u0ba4\u0bc1 \u0b9a\u0bc7\u0bae\u0bbf\u0ba4\u0bcd\u0ba4 \u0ba4\u0bbf\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bc8 \u0bae\u0bc0\u0ba3\u0bcd\u0b9f\u0bc1\u0bae\u0bcd \u0ba4\u0bbf\u0bb1\u0b95\u0bcd\u0b95\u0bb5\u0bc1\u0bae\u0bcd. \u0baa\u0bbf\u0ba9\u0bcd\u0ba9\u0bb0\u0bcd \u0ba4\u0bbf\u0bb0\u0bc1\u0ba4\u0bcd\u0ba4\u0bc1\u0bb5\u0ba4\u0bb1\u0bcd\u0b95\u0bbe\u0b95 \u0bae\u0bc1\u0bb4\u0bc1\u0ba4\u0bcd \u0ba4\u0bb3\u0ba4\u0bcd\u0ba4\u0bc8\u0baf\u0bc1\u0bae\u0bcd ZIP \u0b95\u0bcb\u0baa\u0bcd\u0baa\u0bbe\u0b95\u0baa\u0bcd \u0baa\u0ba4\u0bbf\u0bb5\u0bbf\u0bb1\u0b95\u0bcd\u0b95\u0bb5\u0bc1\u0bae\u0bcd \u0b85\u0bb2\u0bcd\u0bb2\u0ba4\u0bc1 \u0ba8\u0bbf\u0bb1\u0bc1\u0bb5\u0bbf\u0baf\u0bc8\u0baa\u0bcd \u0baa\u0bc6\u0bb1\u0bb5\u0bc1\u0bae\u0bcd. Docker, JoomEngine Desktop \u0bae\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd \u0b8f\u0bb1\u0bcd\u0b95\u0bc6\u0ba9\u0bb5\u0bc7 \u0b89\u0bb3\u0bcd\u0bb3 Joomla \u0ba4\u0bb3\u0b99\u0bcd\u0b95\u0bb3\u0bbf\u0bb2\u0bcd \u0baa\u0ba3\u0bbf\u0baf\u0bbe\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd \u0bae\u0bc1\u0bb1\u0bc8\u0baf\u0bc8\u0baf\u0bc1\u0bae\u0bcd MCP \u0bb5\u0bb4\u0bbf\u0b95\u0bbe\u0b9f\u0bcd\u0b9f\u0bbf \u0bb5\u0bbf\u0bb3\u0b95\u0bcd\u0b95\u0bc1\u0b95\u0bbf\u0bb1\u0ba4\u0bc1."
+          },
+          "te-IN": {
+            "subtitle": "Joomla \u0c2d\u0c3e\u0c17\u0c3e\u0c32\u0c28\u0c41 \u0c30\u0c42\u0c2a\u0c4a\u0c02\u0c26\u0c3f\u0c02\u0c1a\u0c02\u0c21\u0c3f",
+            "description": "JCB\u0c24\u0c4b Joomla \u0c2d\u0c3e\u0c17\u0c3e\u0c32\u0c28\u0c41 \u0c30\u0c42\u0c2a\u0c4a\u0c02\u0c26\u0c3f\u0c02\u0c1a\u0c3f \u0c2a\u0c30\u0c40\u0c15\u0c4d\u0c37\u0c3f\u0c02\u0c1a\u0c02\u0c21\u0c3f. Playground\u0c32\u0c4b \u0c15\u0c4a\u0c24\u0c4d\u0c24 \u0c2a\u0c4d\u0c30\u0c3e\u0c1c\u0c46\u0c15\u0c4d\u0c1f\u0c4d \u0c2a\u0c4d\u0c30\u0c3e\u0c30\u0c02\u0c2d\u0c3f\u0c02\u0c1a\u0c02\u0c21\u0c3f \u0c32\u0c47\u0c26\u0c3e \u0c38\u0c47\u0c35\u0c4d \u0c1a\u0c47\u0c38\u0c3f\u0c28 \u0c2a\u0c4d\u0c30\u0c3e\u0c1c\u0c46\u0c15\u0c4d\u0c1f\u0c41\u0c28\u0c41 \u0c2e\u0c33\u0c4d\u0c32\u0c40 \u0c24\u0c46\u0c30\u0c35\u0c02\u0c21\u0c3f. \u0c24\u0c30\u0c4d\u0c35\u0c3e\u0c24 \u0c2e\u0c3e\u0c30\u0c4d\u0c2a\u0c41\u0c32\u0c41 \u0c1a\u0c47\u0c2f\u0c21\u0c3e\u0c28\u0c3f\u0c15\u0c3f \u0c2e\u0c4a\u0c24\u0c4d\u0c24\u0c02 \u0c38\u0c48\u0c1f\u0c41\u0c28\u0c41 ZIP \u0c2b\u0c48\u0c32\u0c41\u0c17\u0c3e \u0c2a\u0c4a\u0c02\u0c26\u0c02\u0c21\u0c3f \u0c32\u0c47\u0c26\u0c3e \u0c07\u0c28\u0c4d\u0c38\u0c4d\u0c1f\u0c3e\u0c32\u0c30\u0c4d \u0c24\u0c40\u0c38\u0c41\u0c15\u0c4b\u0c02\u0c21\u0c3f. Docker, JoomEngine Desktop, \u0c07\u0c2a\u0c4d\u0c2a\u0c1f\u0c3f\u0c15\u0c47 \u0c09\u0c28\u0c4d\u0c28 Joomla \u0c38\u0c48\u0c1f\u0c4d\u0c32\u0c32\u0c4b \u0c0e\u0c32\u0c3e \u0c2a\u0c28\u0c3f \u0c1a\u0c47\u0c2f\u0c3e\u0c32\u0c4b \u0c15\u0c42\u0c21\u0c3e MCP \u0c2e\u0c3e\u0c30\u0c4d\u0c17\u0c26\u0c30\u0c4d\u0c36\u0c3f\u0c28\u0c3f \u0c35\u0c3f\u0c35\u0c30\u0c3f\u0c38\u0c4d\u0c24\u0c41\u0c02\u0c26\u0c3f."
+          },
+          "th-TH": {
+            "subtitle": "\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e04\u0e2d\u0e21\u0e42\u0e1e\u0e40\u0e19\u0e19\u0e15\u0e4c Joomla",
+            "description": "\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e41\u0e25\u0e30\u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e04\u0e2d\u0e21\u0e42\u0e1e\u0e40\u0e19\u0e19\u0e15\u0e4c Joomla \u0e14\u0e49\u0e27\u0e22 JCB \u0e40\u0e23\u0e34\u0e48\u0e21\u0e42\u0e1b\u0e23\u0e40\u0e08\u0e01\u0e15\u0e4c\u0e43\u0e2b\u0e21\u0e48\u0e43\u0e19 Playground \u0e2b\u0e23\u0e37\u0e2d\u0e40\u0e1b\u0e34\u0e14\u0e42\u0e1b\u0e23\u0e40\u0e08\u0e01\u0e15\u0e4c\u0e17\u0e35\u0e48\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e17\u0e33\u0e07\u0e32\u0e19\u0e15\u0e48\u0e2d \u0e14\u0e32\u0e27\u0e19\u0e4c\u0e42\u0e2b\u0e25\u0e14\u0e17\u0e31\u0e49\u0e07\u0e40\u0e27\u0e47\u0e1a\u0e44\u0e0b\u0e15\u0e4c\u0e40\u0e1b\u0e47\u0e19\u0e44\u0e1f\u0e25\u0e4c ZIP \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e41\u0e01\u0e49\u0e44\u0e02\u0e43\u0e19\u0e20\u0e32\u0e22\u0e2b\u0e25\u0e31\u0e07 \u0e2b\u0e23\u0e37\u0e2d\u0e23\u0e31\u0e1a\u0e15\u0e31\u0e27\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07\u0e04\u0e2d\u0e21\u0e42\u0e1e\u0e40\u0e19\u0e19\u0e15\u0e4c \u0e04\u0e39\u0e48\u0e21\u0e37\u0e2d MCP \u0e22\u0e31\u0e07\u0e2d\u0e18\u0e34\u0e1a\u0e32\u0e22\u0e27\u0e34\u0e18\u0e35\u0e17\u0e33\u0e07\u0e32\u0e19\u0e01\u0e31\u0e1a Docker, JoomEngine Desktop \u0e41\u0e25\u0e30\u0e40\u0e27\u0e47\u0e1a\u0e44\u0e0b\u0e15\u0e4c Joomla \u0e17\u0e35\u0e48\u0e21\u0e35\u0e2d\u0e22\u0e39\u0e48\u0e41\u0e25\u0e49\u0e27"
+          },
+          "tn-ZA": {
+            "subtitle": "Aga dikarolo tsa Joomla",
+            "description": "Dirisa JCB go aga le go leka dikarolo tsa Joomla. Simolola mo Playground kgotsa o bule gape porojeke e e bolokilweng. Bona faele ya ZIP e e nang le webosaete e o ka e baakanyang kgotsa lenaneo la go tsenya porokeramo. Kaedi ya MCP e tlhalosa gape Docker, JoomEngine Desktop le diwebosaete tsa Joomla tse di setseng di le teng."
+          },
+          "tr-TR": {
+            "subtitle": "Joomla bile\u015fenleri olu\u015fturun",
+            "description": "JCB ile Joomla bile\u015fenleri olu\u015fturun ve test edin. \u0130\u015fe Playground\u2019da ba\u015flay\u0131n veya kay\u0131tl\u0131 bir projeyi yeniden a\u00e7\u0131n. Sitenin d\u00fczenlenebilir bir kopyas\u0131n\u0131 i\u00e7eren ZIP ar\u015fivini veya bile\u015fenin kurulum paketini al\u0131n. MCP k\u0131lavuzu ayr\u0131ca Docker, JoomEngine Desktop ve mevcut Joomla siteleriyle nas\u0131l \u00e7al\u0131\u015f\u0131laca\u011f\u0131n\u0131 a\u00e7\u0131klar."
+          },
+          "uk-UA": {
+            "subtitle": "\u0421\u0442\u0432\u043e\u0440\u044e\u0439\u0442\u0435 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0438 Joomla",
+            "description": "\u0421\u0442\u0432\u043e\u0440\u044e\u0439\u0442\u0435 \u0439 \u0442\u0435\u0441\u0442\u0443\u0439\u0442\u0435 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0438 Joomla \u0437\u0430 \u0434\u043e\u043f\u043e\u043c\u043e\u0433\u043e\u044e JCB. \u041f\u043e\u0447\u043d\u0456\u0442\u044c \u0440\u043e\u0431\u043e\u0442\u0443 \u0432 Playground \u0430\u0431\u043e \u0437\u043d\u043e\u0432\u0443 \u0432\u0456\u0434\u043a\u0440\u0438\u0439\u0442\u0435 \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0438\u0439 \u043f\u0440\u043e\u0454\u043a\u0442. \u041e\u0442\u0440\u0438\u043c\u0430\u0439\u0442\u0435 ZIP-\u0430\u0440\u0445\u0456\u0432 \u0456\u0437 \u0432\u0435\u0440\u0441\u0456\u0454\u044e \u0441\u0430\u0439\u0442\u0443 \u0434\u043b\u044f \u043f\u043e\u0434\u0430\u043b\u044c\u0448\u043e\u0433\u043e \u0440\u0435\u0434\u0430\u0433\u0443\u0432\u0430\u043d\u043d\u044f \u0430\u0431\u043e \u0456\u043d\u0441\u0442\u0430\u043b\u044f\u0446\u0456\u0439\u043d\u0438\u0439 \u043f\u0430\u043a\u0435\u0442 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u0430. \u041f\u043e\u0441\u0456\u0431\u043d\u0438\u043a \u0456\u0437 MCP \u0442\u0430\u043a\u043e\u0436 \u043e\u043f\u0438\u0441\u0443\u0454 \u0440\u043e\u0431\u043e\u0442\u0443 \u0437 Docker, JoomEngine Desktop \u0456 \u043d\u0430\u044f\u0432\u043d\u0438\u043c\u0438 \u0441\u0430\u0439\u0442\u0430\u043c\u0438 \u043d\u0430 Joomla."
+          },
+          "ur-PK": {
+            "subtitle": "Joomla \u06a9\u0645\u067e\u0648\u0646\u0646\u0679\u0633 \u0628\u0646\u0627\u0626\u06cc\u06ba",
+            "description": "JCB \u06a9\u06cc \u0645\u062f\u062f \u0633\u06d2 Joomla \u06a9\u0645\u067e\u0648\u0646\u0646\u0679\u0633 \u0628\u0646\u0627\u0626\u06cc\u06ba \u0627\u0648\u0631 \u0627\u0646 \u06a9\u06cc \u062c\u0627\u0646\u0686 \u06a9\u0631\u06cc\u06ba\u06d4 Playground \u0645\u06cc\u06ba \u0646\u06cc\u0627 \u067e\u0631\u0648\u062c\u06cc\u06a9\u0679 \u0634\u0631\u0648\u0639 \u06a9\u0631\u06cc\u06ba \u06cc\u0627 \u0645\u062d\u0641\u0648\u0638 \u06a9\u06cc\u0627 \u06c1\u0648\u0627 \u067e\u0631\u0648\u062c\u06cc\u06a9\u0679 \u062f\u0648\u0628\u0627\u0631\u06c1 \u06a9\u06be\u0648\u0644\u06cc\u06ba\u06d4 \u0628\u0639\u062f \u0645\u06cc\u06ba \u062a\u0631\u0645\u06cc\u0645 \u06a9\u06d2 \u0644\u06cc\u06d2 \u067e\u0648\u0631\u06cc \u0633\u0627\u0626\u0679 \u06a9\u06cc ZIP \u0641\u0627\u0626\u0644 \u0688\u0627\u0624\u0646 \u0644\u0648\u0688 \u06a9\u0631\u06cc\u06ba \u06cc\u0627 \u0627\u0646\u0633\u0679\u0627\u0644\u0631 \u062d\u0627\u0635\u0644 \u06a9\u0631\u06cc\u06ba\u06d4 MCP \u06a9\u06cc \u0631\u06c1\u0646\u0645\u0627 \u06a9\u062a\u0627\u0628 \u0645\u06cc\u06ba Docker\u060c JoomEngine Desktop \u0627\u0648\u0631 \u0645\u0648\u062c\u0648\u062f\u06c1 Joomla \u0633\u0627\u0626\u0679\u0633 \u067e\u0631 \u06a9\u0627\u0645 \u06a9\u0631\u0646\u06d2 \u06a9\u0627 \u0637\u0631\u06cc\u0642\u06c1 \u0628\u06be\u06cc \u0628\u062a\u0627\u06cc\u0627 \u06af\u06cc\u0627 \u06c1\u06d2\u06d4"
+          },
+          "uz-UZ": {
+            "subtitle": "Joomla komponentini yarating",
+            "description": "JCB yordamida Joomla komponentlarini yarating va sinab ko\u2018ring. Ishni Playground muhitida boshlang yoki saqlangan loyihani qayta oching. Saytning tahrirlash mumkin bo\u2018lgan versiyasini ZIP arxivi shaklida yoki o\u2018rnatish paketini oling. MCP qo\u2018llanmasida Docker, JoomEngine Desktop va mavjud Joomla saytlari bilan ishlash ham tushuntirilgan."
+          },
+          "vi-VN": {
+            "subtitle": "T\u1ea1o th\u00e0nh ph\u1ea7n Joomla",
+            "description": "T\u1ea1o v\u00e0 ki\u1ec3m th\u1eed c\u00e1c th\u00e0nh ph\u1ea7n Joomla b\u1eb1ng JCB. B\u1eaft \u0111\u1ea7u d\u1ef1 \u00e1n m\u1edbi trong Playground ho\u1eb7c m\u1edf l\u1ea1i d\u1ef1 \u00e1n \u0111\u00e3 l\u01b0u. T\u1ea3i to\u00e0n b\u1ed9 trang web d\u01b0\u1edbi d\u1ea1ng t\u1ec7p ZIP \u0111\u1ec3 ch\u1ec9nh s\u1eeda sau ho\u1eb7c t\u1ea3i b\u1ed9 c\u00e0i \u0111\u1eb7t th\u00e0nh ph\u1ea7n. H\u01b0\u1edbng d\u1eabn MCP c\u0169ng tr\u00ecnh b\u00e0y c\u00e1ch l\u00e0m vi\u1ec7c v\u1edbi Docker, JoomEngine Desktop v\u00e0 c\u00e1c trang Joomla hi\u1ec7n c\u00f3."
+          },
+          "xh-ZA": {
+            "subtitle": "Yakha iinxalenye zeJoomla",
+            "description": "Sebenzisa iJCB ukwakha nokuvavanya iinxalenye zeJoomla. Qala kwiPlayground okanye uphinde uvule iprojekthi egciniweyo. Fumana ifayile yeZIP equlethe iwebhusayithi onokuyihlela okanye iphakheji yokufakela isoftwe. Isikhokelo seMCP sikwachaza indlela yokusebenzisa iDocker, iJoomEngine Desktop neewebhusayithi zeJoomla esele zikho."
+          },
+          "yo-NG": {
+            "subtitle": "K\u1ecd \u00e0w\u1ecdn \u1eb9\u0300y\u00e0 Joomla",
+            "description": "Lo JCB l\u00e1ti k\u1ecd \u00e0w\u1ecdn \u1eb9\u0300y\u00e0 Joomla, k\u00ed o s\u00ec d\u00e1n w\u1ecdn w\u00f2. B\u1eb9\u0300r\u1eb9\u0300 n\u00edn\u00fa Playground t\u00e0b\u00ed t\u00fan i\u1e63\u1eb9\u0301 t\u00ed o ti fi pam\u1ecd\u0301 \u1e63\u00ed. Gba f\u00e1\u00ecl\u00ec ZIP t\u00f3 n\u00ed oj\u00fal\u00e9 w\u1eb9\u0301\u1eb9\u0300b\u00f9 t\u00ed o l\u00e8 \u1e63\u00e0t\u00fan\u1e63e t\u00e0b\u00ed gba \u00e8t\u00f2 \u00ecf\u00ecs\u00f3r\u00ed \u1eb9\u0300r\u1ecd. \u00cct\u1ecd\u0301s\u1ecd\u0301n\u00e0 MCP t\u00fan \u1e63\u00e0l\u00e0y\u00e9 b\u00ed a \u1e63e \u0144 lo Docker, JoomEngine Desktop \u00e0ti \u00e0w\u1ecdn oj\u00fal\u00e9 Joomla t\u00f3 ti w\u00e0."
+          },
+          "zh-CN": {
+            "subtitle": "\u6784\u5efa Joomla \u7ec4\u4ef6",
+            "description": "\u4f7f\u7528 JCB \u6784\u5efa\u5e76\u6d4b\u8bd5 Joomla \u7ec4\u4ef6\u3002\u5728 Playground \u4e2d\u65b0\u5efa\u9879\u76ee\uff0c\u6216\u91cd\u65b0\u6253\u5f00\u5df2\u4fdd\u5b58\u7684\u9879\u76ee\u3002\u4f60\u53ef\u4ee5\u4e0b\u8f7d\u4f9b\u540e\u7eed\u7f16\u8f91\u7684\u5b8c\u6574\u7ad9\u70b9 ZIP \u538b\u7f29\u5305\uff0c\u4e5f\u53ef\u4ee5\u83b7\u53d6\u7ec4\u4ef6\u5b89\u88c5\u5305\u3002MCP \u6307\u5357\u8fd8\u4ecb\u7ecd\u4e86\u5982\u4f55\u4f7f\u7528 Docker\u3001JoomEngine Desktop \u548c\u5df2\u6709\u7684 Joomla \u7ad9\u70b9\u3002"
+          },
+          "zh-HK": {
+            "subtitle": "\u5efa\u7acb Joomla \u7d44\u4ef6",
+            "description": "\u4f7f\u7528 JCB \u5efa\u7acb\u548c\u6e2c\u8a66 Joomla \u7d44\u4ef6\u3002\u5728 Playground \u958b\u5c55\u65b0\u9805\u76ee\uff0c\u6216\u91cd\u65b0\u958b\u555f\u5df2\u5132\u5b58\u7684\u9805\u76ee\u3002\u4f60\u53ef\u4ee5\u4e0b\u8f09\u5b8c\u6574\u7db2\u7ad9\u7684 ZIP \u58d3\u7e2e\u6a94\u4ee5\u4fbf\u65e5\u5f8c\u7de8\u8f2f\uff0c\u4e5f\u53ef\u4ee5\u53d6\u5f97\u7d44\u4ef6\u5b89\u88dd\u5305\u3002MCP \u6307\u5357\u4ea6\u4ecb\u7d39\u5982\u4f55\u4f7f\u7528 Docker\u3001JoomEngine Desktop \u548c\u73fe\u6709\u7684 Joomla \u7db2\u7ad9\u3002"
+          },
+          "zh-SG": {
+            "subtitle": "\u5f00\u53d1 Joomla \u7ec4\u4ef6",
+            "description": "\u4f7f\u7528 JCB \u5f00\u53d1\u548c\u6d4b\u8bd5 Joomla \u7ec4\u4ef6\u3002\u5728 Playground \u4e2d\u521b\u5efa\u65b0\u9879\u76ee\uff0c\u6216\u91cd\u65b0\u6253\u5f00\u5df2\u4fdd\u5b58\u7684\u9879\u76ee\u3002\u4f60\u53ef\u4ee5\u4e0b\u8f7d\u6574\u4e2a\u7f51\u7ad9\u7684 ZIP \u538b\u7f29\u6587\u4ef6\uff0c\u65b9\u4fbf\u65e5\u540e\u7f16\u8f91\uff0c\u4e5f\u53ef\u4ee5\u83b7\u53d6\u7ec4\u4ef6\u5b89\u88c5\u5305\u3002MCP \u6307\u5357\u4e5f\u8bf4\u660e\u5982\u4f55\u4f7f\u7528 Docker\u3001JoomEngine Desktop \u548c\u73b0\u6709\u7684 Joomla \u7f51\u7ad9\u3002"
+          },
+          "zh-TW": {
+            "subtitle": "\u5efa\u7acb Joomla \u5143\u4ef6",
+            "description": "\u4f7f\u7528 JCB \u5efa\u7acb\u4e26\u6e2c\u8a66 Joomla \u5143\u4ef6\u3002\u5728 Playground \u4e2d\u958b\u555f\u65b0\u5c08\u6848\uff0c\u6216\u91cd\u65b0\u958b\u555f\u5df2\u5132\u5b58\u7684\u5c08\u6848\u3002\u4f60\u53ef\u4ee5\u4e0b\u8f09\u5b8c\u6574\u7db2\u7ad9\u7684 ZIP \u58d3\u7e2e\u6a94\u4ee5\u4fbf\u7e7c\u7e8c\u7de8\u8f2f\uff0c\u4e5f\u53ef\u4ee5\u53d6\u5f97\u5143\u4ef6\u5b89\u88dd\u5957\u4ef6\u3002MCP \u6307\u5357\u4e5f\u8aaa\u660e\u5982\u4f55\u4f7f\u7528 Docker\u3001JoomEngine Desktop \u548c\u73fe\u6709\u7684 Joomla \u7db2\u7ad9\u3002"
+          },
+          "zu-ZA": {
+            "subtitle": "Yakha izingxenye ze-Joomla",
+            "description": "Yakha futhi uhlole izingxenye ze-Joomla usebenzisa i-JCB. Qala ku-Playground noma uvule kabusha iphrojekthi elondoloziwe. Thola ifayela le-ZIP eliqukethe isayithi ongakwazi ukulihlela noma iphakheji yokufaka isofthiwe. Umhlahlandlela we-MCP uchaza nendlela yokusebenzisa i-Docker, i-JoomEngine Desktop namasayithi e-Joomla asevele ekhona."
+          }
+        }
+      }
+    }
+  },
+  "name": "joomengine",
+  "version": "0.4.2",
+  "description": "Build and test Joomla components with Joomla Component Builder. Start in Playground, resume an editable project or connect to an existing Joomla site.",
+  "author": {
+    "name": "Llewellyn van der Merwe",
+    "email": "llewellyn@vdm.io",
+    "url": "https://github.com/joomengine"
+  },
+  "keywords": [
+    "joomla",
+    "jcb",
+    "joomengine",
+    "playground",
+    "mcp"
+  ],
+  "homepage": "https://playground.joomengine.org/",
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
+}
